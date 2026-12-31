@@ -1,0 +1,556 @@
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Camera,
+  MapPin,
+  ArrowUpRight,
+  ArrowRight,
+  Box,
+  Footprints,
+  Map as MapIcon,
+  Search,
+  X,
+  ChevronRight,
+  Maximize,
+  Minimize,
+  Menu,
+  ChevronLeft,
+  Info,
+} from "lucide-react";
+import {
+  site,
+  tour,
+  scenes,
+  sceneURL,
+  prospectus,
+  entries,
+  entry,
+  type Entry,
+} from "./directory";
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/dm-sans/index.css";
+import "./style.css";
+import { rooms, stops } from "./stops";
+import Area from "./Area";
+const World = lazy(() =>
+  import("./World").catch(() => ({
+    default: ({ fallback }: any) => {
+      useEffect(fallback, []);
+      return <></>;
+    },
+  })),
+);
+const Walk = lazy(() =>
+  import("./Walk").catch(() => ({
+    default: ({ fallback }: any) => {
+      useEffect(fallback, []);
+      return <></>;
+    },
+  })),
+);
+const modes = ["3D Overview", "360° Tour", "2D Map", "Walk"];
+const icons = [Box, Camera, MapIcon, Footprints];
+const desc = [
+  "Orbit the university model",
+  "See the official campus views",
+  "View buildings and nearby roads",
+  "Walk the 3D campus",
+];
+
+function External({
+  url,
+  children,
+}: {
+  url: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      {children}
+      <ArrowUpRight size={17} />
+    </a>
+  );
+}
+function Panorama({ name, ready }: { name: string; ready: () => void }) {
+  const el = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const frame = el.current!,
+      parent = frame.parentElement!;
+    const resize = () => {
+      const scale = Math.min(1, parent.clientWidth / 990);
+      frame.style.width = 100 / scale + "%";
+      frame.style.height = 100 / scale + "%";
+      frame.style.transform = "scale(" + scale + ")";
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(parent);
+    resize();
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <iframe
+      ref={el}
+      title="Silver Oak University official virtual tour"
+      src={sceneURL(name)}
+      allowFullScreen
+      onLoad={ready}
+    />
+  );
+}
+function App() {
+  const [mode, setMode] = useState(-1),
+    [panel, open] = useState(""),
+    [item, select] = useState<Entry>(),
+    [query, search] = useState(""),
+    [filter, setFilter] = useState("All"),
+    [error, setError] = useState(false),
+    [full, setFull] = useState(false);
+  const [epoch, restart] = useState(0);
+  const [scene, setScene] = useState(0),
+    [loading, busy] = useState(true);
+  function visit(name: string) {
+    if (mode === 3) choose(name);
+    const i = scenes.findIndex((e) => e.name === name);
+    if (i === scene) restart((v) => v + 1);
+    busy(true);
+    setScene(i);
+    go(1);
+  }
+  function step(d: number) {
+    visit(scenes[(scene + d + scenes.length) % scenes.length].name);
+  }
+  useEffect(() => {
+    function move(e: KeyboardEvent) {
+      if (mode !== 1 || panel || e.repeat || e.ctrlKey || e.metaKey || e.altKey)
+        return;
+      const k = e.key.toLowerCase();
+      if (["w", "d", "arrowright", "arrowup"].includes(k)) step(1);
+      if (["s", "a", "arrowleft", "arrowdown"].includes(k)) step(-1);
+    }
+    window.addEventListener("keydown", move);
+    return () => window.removeEventListener("keydown", move);
+  });
+  const dialog = useRef<HTMLDialogElement>(null);
+  function go(i: number) {
+    if (i === -1) {
+      choose("");
+      setScene(0);
+      if (scene !== 0 || mode > 1 || mode === 0) busy(true);
+    }
+    if (i === 1 && mode !== 1 && mode !== -1) busy(true);
+    open("");
+    setMode(i);
+    setError(false);
+    if (i === -1 && document.fullscreenElement) document.exitFullscreen();
+  }
+  function details(name: string) {
+    select(entry(name));
+    open("details");
+  }
+  function directory() {
+    search("");
+    setFilter("All");
+    open("Directory");
+  }
+  function fallback() {
+    setMode(2);
+    setError(true);
+  }
+  useEffect(() => {
+    if (panel) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [panel]);
+  useEffect(() => {
+    const change = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+  const results = entries.filter(
+    (e) =>
+      (filter === "All" || e.category === filter) &&
+      (e.name + " " + e.category + " " + e.info)
+        .toLowerCase()
+        .includes(query.toLowerCase().trim()),
+  );
+  const [start, choose] = useState(""),
+    [unsupported, disable] = useState(false);
+  const home = mode === -1;
+  return (
+    <div className={home ? "landing" : "explorer"}>
+      {((home && !unsupported) || mode === 3) && (
+        <Suspense fallback={<div className="load">Preparing the campus…</div>}>
+          <Walk
+            key={start}
+            start={start}
+            preview={home}
+            paused={!!panel}
+            visit={visit}
+            fallback={() => {
+              disable(true);
+              if (!home) fallback();
+            }}
+          />
+        </Suspense>
+      )}
+      <header>
+        <button className="brand" onClick={() => go(-1)}>
+          <img src="/oak.svg" alt="" />
+          SOU <span>Explorer</span>
+        </button>
+        {home ? (
+          <>
+            <nav>
+              <button onClick={directory}>Campus Directory</button>
+              <button onClick={() => open("About")}>About</button>
+              <External url={site}>University Website</External>
+            </nav>
+            <button
+              className="mobile"
+              aria-label="Menu"
+              onClick={() => open("Menu")}
+            >
+              <Menu />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="switch">
+              {modes.map((name, i) => {
+                const Icon = icons[i];
+                return (
+                  <button
+                    key={name}
+                    aria-pressed={mode === i}
+                    onClick={() => go(i)}
+                  >
+                    <Icon size={18} />
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="tools">
+              <button aria-label="Search directory" onClick={directory}>
+                <Search />
+              </button>
+              {document.fullscreenEnabled && (
+                <button
+                  aria-label="Fullscreen"
+                  onClick={() =>
+                    full
+                      ? document.exitFullscreen()
+                      : document.documentElement.requestFullscreen()
+                  }
+                >
+                  {full ? <Minimize /> : <Maximize />}
+                </button>
+              )}
+              <button aria-label="Exit explorer" onClick={() => go(-1)}>
+                <X />
+              </button>
+            </div>
+          </>
+        )}
+      </header>
+      <main className={home ? "" : "expanded"} hidden={!home && mode !== 1}>
+        {home && (
+          <>
+            <div className="copy">
+              <div className="eyebrow">
+                <MapPin size={17} />
+                Ahmedabad, Gujarat
+              </div>
+              <h1>
+                Silver Oak
+                <br />
+                University<span>.</span>
+              </h1>
+              <p>
+                Walk the campus in 3D, step inside the labs and compare each
+                stop with the official tour.
+              </p>
+              <button
+                className="cta"
+                onClick={() => (unsupported ? fallback() : go(3))}
+              >
+                Explore Campus <ArrowRight size={21} />
+              </button>
+            </div>
+          </>
+        )}
+        {(mode === 1 || (home && unsupported)) && (
+          <div className="viewer">
+            <div className="frame">
+              {loading && (
+                <div className="load">Connecting to the university…</div>
+              )}
+              <Panorama
+                key={scene + "-" + epoch}
+                name={scenes[scene].name}
+                ready={() => busy(false)}
+              />
+            </div>
+            <div className="bar">
+              <button
+                aria-label={
+                  "Choose starting view, currently " + scenes[scene].name
+                }
+                title="Choose starting view"
+                onClick={() => open("Views")}
+              >
+                <MapPin size={18} />
+                <span>{scenes[scene].name}</span>
+              </button>
+              <div>
+                <External url={sceneURL(scenes[scene].name)}>
+                  {home ? "Official tour" : "Open original"}
+                </External>
+                {home ? (
+                  <button aria-label="Expand tour" onClick={() => go(1)}>
+                    <Maximize size={18} />
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      aria-label="Previous panorama"
+                      onClick={() => step(-1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <button aria-label="Next panorama" onClick={() => step(1)}>
+                      <ChevronRight />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+      {home ? (
+        <>
+          <div className="choices">
+            {modes.slice(0, 3).map((name, i) => {
+              const Icon = icons[i];
+              return (
+                <button key={name} onClick={() => go(i)}>
+                  <i>
+                    <Icon />
+                  </i>
+                  <span>
+                    <strong>{name}</strong>
+                    <small>{desc[i]}</small>
+                  </span>
+                  <ArrowUpRight className="arr" size={21} />
+                </button>
+              );
+            })}
+          </div>
+          <footer>
+            <span>
+              <Info size={15} />
+              Independent student project · Approximate 3D reconstruction
+            </span>
+            <button onClick={() => open("About")}>
+              Sources & credits <ArrowUpRight size={15} />
+            </button>
+          </footer>
+        </>
+      ) : mode === 1 || mode === 3 ? null : (
+        <section className="stage">
+          {mode === 2 ? (
+            <Area details={details} directory={directory} />
+          ) : (
+            <Suspense fallback={<div className="load">Loading 3D engine…</div>}>
+              <World
+                walk={(name) => {
+                  choose(name);
+                  go(3);
+                }}
+                key={mode}
+                visit={() => visit("Main Gate")}
+                fallback={fallback}
+              />
+            </Suspense>
+          )}
+          {error && (
+            <button className="warning" onClick={() => setError(false)}>
+              3D unavailable. Showing the 2D map. <X size={16} />
+            </button>
+          )}
+        </section>
+      )}
+      <dialog
+        aria-label={panel || "Information"}
+        ref={dialog}
+        onCancel={() => open("")}
+        onClick={(e) => {
+          if (e.target === dialog.current) open("");
+        }}
+      >
+        <article>
+          <button className="close" aria-label="Close" onClick={() => open("")}>
+            <X />
+          </button>
+          {panel === "Views" ? (
+            <>
+              <h2>Choose a starting view</h2>
+              <div className="results" style={{ height: "65dvh" }}>
+                {scenes.map((s) => (
+                  <button key={s.name} onClick={() => visit(s.name)}>
+                    <span>
+                      {s.name}
+                      <small>{s.category}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : panel === "Menu" ? (
+            <>
+              <h2>SOU Explorer</h2>
+              <button onClick={directory}>Campus Directory</button>
+              <button onClick={() => open("About")}>About</button>
+              <External url={site}>University Website</External>
+            </>
+          ) : panel === "About" ? (
+            <>
+              <h2>About SOU Explorer</h2>
+              <p>
+                An independent student project exploring Silver Oak University
+                in Gota Gam, Ahmedabad, Gujarat 382481. It is not endorsed by
+                the university.
+              </p>
+              <p>
+                The walkable model interprets public campus views. Dimensions,
+                paths and room connections are approximate. Use Locations to
+                switch spaces, drag to look and press V to change camera. The
+                live tour runs on university servers. Its controls, cookies and
+                media are managed by Silver Oak. The selector shows the starting
+                view. It cannot track movement inside the university viewer. Use
+                W/D or S/A outside the viewer to cycle views. Map outlines are
+                machine-detected and incomplete. The model uses a symbolic 8 m
+                height for missing data. For real visits, check with the
+                university.
+              </p>
+              <External url={tour}>Official 360° tour</External>
+              <External url={site + "infrastructure"}>
+                Campus photographs
+              </External>
+              <External url={site + "galleries"}>University galleries</External>
+              <External url={site + "reels"}>Campus reels</External>
+              <External url={site + "contact"}>Contact and directions</External>
+              <External url={prospectus}>Prospectus</External>
+              <h3>Map credits</h3>
+              <p>
+                Google Open Buildings and Microsoft Global ML Building
+                Footprints via Overture Maps. Area data is available under the
+                Open Database License.
+              </p>
+              <External url="https://www.openstreetmap.org/copyright">
+                © OpenStreetMap contributors · ODbL
+              </External>
+              <External url="https://docs.overturemaps.org/attribution/">
+                Overture Maps · Google Open Buildings and Microsoft
+              </External>
+              <a href="/area.geojson" download>
+                Download area GeoJSON
+              </a>
+              <a href="/NOTICE.txt" target="_blank">
+                Software and font licences
+              </a>
+            </>
+          ) : panel === "Directory" ? (
+            <>
+              <h2>Campus Directory</h2>
+              <label>
+                <Search size={19} />
+                <input
+                  autoFocus
+                  aria-label="Search the directory"
+                  placeholder="Search the directory"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+              <div className="filters">
+                {["All", ...new Set(entries.map((e) => e.category))].map(
+                  (c) => (
+                    <button
+                      key={c}
+                      aria-pressed={c === filter}
+                      onClick={() => setFilter(c)}
+                    >
+                      {c}
+                    </button>
+                  ),
+                )}
+              </div>
+              <div className="results">
+                {results.length === 0 && (
+                  <p>No matches. Try a different term or category.</p>
+                )}
+                {results.map((e) => (
+                  <button key={e.name} onClick={() => details(e.name)}>
+                    <span>
+                      {e.name}
+                      <small>{e.category}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            item && (
+              <>
+                <div className="eyebrow">{item.category}</div>
+                <h2>{item.name}</h2>
+                <p>{item.info}</p>
+                {item.url === tour ? (
+                  <>
+                    {["Main Drone View", "Silver Oak"].includes(item.name) && (
+                      <button onClick={() => go(0)}>
+                        3D Overview <Box />
+                      </button>
+                    )}
+                    {(rooms.includes(item.name) ||
+                      stops.some((s) => s.name === item.name)) && (
+                      <button
+                        onClick={() => {
+                          choose(item.name);
+                          go(3);
+                        }}
+                      >
+                        Explore in 3D <Footprints />
+                      </button>
+                    )}
+                    <button onClick={() => visit(item.name)}>
+                      Visit in 360° <ArrowRight />
+                    </button>
+                    <External url={sceneURL(item.name)}>
+                      Official panorama
+                    </External>
+                  </>
+                ) : (
+                  <External url={item.url}>University source</External>
+                )}
+                {item.category === "Colleges" && (
+                  <External url={prospectus}>Academic prospectus</External>
+                )}
+                <p className="note">
+                  Individual room positions are unavailable on the area map.
+                </p>
+                <button onClick={() => open("Directory")}>
+                  Campus Directory <ChevronRight size={18} />
+                </button>
+              </>
+            )
+          )}
+        </article>
+      </dialog>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

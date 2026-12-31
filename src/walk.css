@@ -1,0 +1,335 @@
+.walk {
+  position: absolute;
+  inset: 78px 0 0;
+  overflow: hidden;
+  user-select: none;
+  background: #c4dee9;
+}
+.walk canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline-offset: -5px;
+  touch-action: none;
+  cursor: grab;
+}
+.walk canvas:active {
+  cursor: grabbing;
+}
+.walk.preview {
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+}
+.landing:before {
+  background:
+    linear-gradient(
+      90deg,
+      #fcfaf1fb 0%,
+      #fbf8efeb 26%,
+      #fbf7ed65 46%,
+      transparent 63%
+    ),
+    linear-gradient(
+      0deg,
+      #f7f5ee 0%,
+      #f7f5ee50 19%,
+      transparent 39%,
+      transparent 82%,
+      #faf9f5c9 100%
+    );
+  mask-image: none;
+}
+.landing main {
+  min-height: 410px;
+  margin-bottom: 0;
+}
+.landing .copy {
+  padding: 4.3vh 0;
+}
+.landing h1 {
+  font-size: clamp(68px, 6.8vw, 136px);
+}
+.landing .copy p {
+  color: #30322c;
+}
+.landing header nav {
+  background: #fffdf7ec;
+  gap: 27px;
+  font-size: 14px;
+  border-radius: 40px;
+  padding: 6px 6px 6px 23px;
+}
+.landing header nav a {
+  background: #232521;
+  color: #fff;
+  border: 0;
+}
+.landing .choices {
+  background: #fffefaf5;
+  backdrop-filter: blur(10px);
+}
+.landing footer {
+  color: #282923;
+}
+.spot,
+.walkTools,
+.walkBar,
+.help {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 7px;
+  background: #fffffff5;
+  border-radius: 18px;
+  box-shadow: 0 4px 26px #18231622;
+}
+.spot {
+  top: 22px;
+  left: 24px;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 14px 17px;
+  gap: 2px;
+  max-width: 65vw;
+}
+.spot button {
+  font-weight: 750;
+  text-align: left;
+}
+.spot svg:first-child {
+  color: #ac292c;
+}
+.spot small {
+  font-size: 12px;
+  margin: 0 0 0 27px;
+}
+.walkTools {
+  top: 22px;
+  right: 22px;
+  flex-direction: column;
+}
+.walkTools button {
+  width: 40px;
+  height: 40px;
+}
+.walkTools svg {
+  width: 21px;
+}
+.walkBar,
+.help {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.walkBar {
+  bottom: 62px;
+}
+.walkBar button {
+  font-size: 14px;
+  padding: 11px 16px;
+  border-radius: 12px;
+}
+.walkBar button:first-child {
+  background: #a62128;
+  color: white;
+}
+.help {
+  bottom: 18px;
+  background: #151716bd;
+  color: white;
+  font-size: 13px;
+  padding: 8px 14px;
+}
+.walk .stick {
+  display: none;
+}
+.destinations {
+  position: absolute;
+  inset: 0;
+  background: #24201652;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.destinations > div {
+  background: #fff;
+  width: min(92vw, 500px);
+  border-radius: 22px;
+  padding: 26px;
+  max-height: 90%;
+  overflow: auto;
+}
+.destinations button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  border-bottom: 1px solid #eee;
+  padding: 10px;
+  text-align: left;
+}
+.destinations button:first-child {
+  width: auto;
+  float: right;
+  border: none;
+}
+.destinations h3 {
+  font-size: 15px;
+  color: #ac292c;
+  margin-bottom: 5px;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .walk .stick {
+    display: grid;
+    bottom: 94px;
+  }
+  .help {
+    display: none;
+  }
+  .walkBar {
+    bottom: 18px;
+  }
+  .walkBar button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .walk:not(.preview) {
+    top: 118px;
+  }
+  .explorer .switch button {
+    gap: 4px;
+    padding: 10px 1.6vw;
+  }
+  .explorer .switch svg {
+    width: 15px;
+  }
+  .landing .preview {
+    height: clamp(600px, 90svh, 780px);
+  }
+  .landing .preview canvas {
+    height: 100%;
+  }
+  .landing:before {
+    background: linear-gradient(
+      #faf8efed,
+      #faf8ef97 21%,
+      transparent 45%,
+      transparent 78%,
+      #f9f9f5 98%
+    );
+    height: clamp(600px, 90svh, 780px);
+  }
+  .landing main {
+    margin: 0;
+    flex: none;
+    min-height: 0;
+    height: calc(clamp(600px, 90svh, 780px) - 72px);
+    justify-content: flex-start;
+  }
+  .landing .copy {
+    padding: 1vh 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+  }
+  .landing .copy p {
+    display: none;
+  }
+  .landing h1 {
+    font-size: clamp(44px, 12.5vw, 67px);
+    margin: 0.22em 0;
+  }
+  .landing .cta {
+    margin-top: auto;
+    margin-bottom: 15px;
+  }
+  .spot {
+    left: 10px;
+    top: 12px;
+    padding: 10px 12px;
+  }
+  .spot button {
+    font-size: 14px;
+  }
+  .walkTools {
+    right: 10px;
+    top: 12px;
+  }
+  .landing .choices {
+    margin-top: 0;
+  }
+  .landing footer {
+    font-size: 11px;
+  }
+  .walk .stick {
+    left: 18px;
+  }
+}
+@media (max-width: 365px) {
+  .explorer .switch svg {
+    display: none;
+  }
+  .walkBar button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 9px 7px;
+  }
+}
+.radar {
+  position: absolute;
+  left: 24px;
+  top: 115px;
+  background: #dadfccc9;
+  border: 3px solid white;
+  box-shadow: 0 3px 18px #26201a20;
+  border-radius: 18px;
+  overflow: hidden;
+  backdrop-filter: blur(6px);
+}
+.radar b {
+  position: absolute;
+  width: 16px;
+  height: 20px;
+  background: #b0272c;
+  clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%);
+}
+@media (max-width: 760px) {
+  .radar {
+    transform: scale(0.7);
+    transform-origin: top left;
+    top: 84px;
+    left: 10px;
+  }
+}
+@media (max-height: 640px) {
+  .radar,
+  .help {
+    display: none;
+  }
+  .walkBar {
+    bottom: 14px;
+  }
+  .walk .stick {
+    bottom: 10px;
+    transform: scale(0.78);
+    transform-origin: bottom left;
+  }
+}
+
+.destinations input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+.destinations button:hover {
+  background: #f9f6f1;
+}

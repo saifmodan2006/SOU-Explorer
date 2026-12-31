@@ -1,0 +1,8 @@
+node_modules
+dist
+*.tmp
+.deps
+test-results
+playwright-report
+*.png
+SOU-Explorer-*.zip
