@@ -6,6 +6,8 @@ Independent student project for Silver Oak University, Gota, Ahmedabad. No unive
 
 ![SOU Explorer campus preview](SOU-Explorer.jpg)
 
+The [Codex skills directory](.agents/skills/) contains 159 Three.js, Blender and animation skills with their original licenses and source revisions.
+
 ## Run locally
 
 Use Node 24 and npm from the project root.
