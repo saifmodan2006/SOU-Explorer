@@ -16,12 +16,19 @@ import {
   Plane,
   Info,
 } from "lucide-react";
-import { stops, rooms } from "./stops";
+import { stops, rooms, blockAt } from "./stops";
 import { buildCampus } from "./campus";
 import { student } from "./student";
 import "./walk.css";
 import { guidance } from "./guidance";
-import { viewInfo, services } from "./directory";
+import { viewInfo, services, university, spacesIn } from "./directory";
+import {
+  outdoorSky,
+  indoorLight,
+  grade,
+  softwareGL,
+  sunDirection,
+} from "./sky";
 import layout from "../data/campus-layout.json" with { type: "json" };
 type Props = {
   quality: string;
@@ -33,7 +40,7 @@ type Props = {
   visit: (name: string) => void;
   fallback: () => void;
 };
-const colors = ["#bb2a30", "#216b91", "#f4ae33", "#24574a", "#503a76"];
+const colors = ["#7f2a33", "#216b91", "#f4ae33", "#24574a", "#503a76"];
 export default function Walk({
   quality,
   light,
@@ -49,7 +56,7 @@ export default function Walk({
     dot = useRef<HTMLElement>(null);
   const [filter, search] = useState("");
   const [index, setIndex] = useState(0),
-    [mode, cameraMode] = useState(0),
+    [mode, cameraMode] = useState(1),
     [destination, guide] = useState(-1),
     [info, inspect] = useState(false),
     [menu, show] = useState(false),
@@ -85,9 +92,10 @@ export default function Walk({
   useEffect(() => {
     const canvas = el.current!;
     let renderer: T.WebGLRenderer;
+    const software = softwareGL();
     try {
       const context = canvas.getContext("webgl2", {
-        antialias: false,
+        antialias: !software,
         powerPreference: "high-performance",
       });
       if (!context) throw Error();
@@ -96,34 +104,49 @@ export default function Walk({
       fallback();
       return;
     }
-    const gl = renderer.getContext();
-    const debug = gl.getExtension("WEBGL_debug_renderer_info");
-    const software =
-      debug &&
-      /SwiftShader|llvmpipe|software/i.test(
-        gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
-      );
+    grade(renderer);
     let destroyed = false,
       lastPreview = state.current.preview;
     const scene = new T.Scene(),
-      camera = new T.PerspectiveCamera(56, 1, 0.055, 220);
-    const { world, pass, details } = buildCampus(room, () => {
+      camera = new T.PerspectiveCamera(56, 1, 0.08, 900);
+    const {
+      world,
+      pass,
+      blocked,
+      details,
+      night,
+      time: wind,
+    } = buildCampus(room, () => {
       dirty = true;
     });
     const actor = student();
     const path = guidance(pass);
     scene.add(world, actor.root, path.markers);
+    // Students stroll along the mapped paths.
+    const shirts = [
+      "#356a82",
+      "#c9a35a",
+      "#485447",
+      "#a8b6c4",
+      "#23304e",
+      "#8d3b46",
+      "#dfdcd2",
+      "#5b7f5a",
+      "#23304e",
+      "#b5707c",
+    ];
     const students = room
       ? []
-      : ["#356a82", "#cb8838", "#485447"].map((color, i) => {
-          const npc = student(true);
+      : shirts.slice(0, software ? 4 : 10).map((color, i) => {
+          const npc = student(i + 1);
           npc.coat.color.set(color);
-          npc.root.scale.setScalar(0.89 + i * 0.035);
-          npc.root.traverse((m) => (m.castShadow = false));
+          npc.root.scale.setScalar(0.93 + (i % 4) * 0.025);
           scene.add(npc.root);
-          return npc;
+          const [a, b] = layout.edges[(i * 2 + 1) % layout.edges.length].map(
+            (n) => layout.nodes[n as keyof typeof layout.nodes],
+          );
+          return { ...npc, a, b, shift: ((i % 3) - 1) * 1.1 };
         });
-    const surroundings = world.getObjectByName("Surroundings");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let time = 0,
       lastDraw = 0,
@@ -136,14 +159,18 @@ export default function Walk({
       if (pos.y === 0 && !state.current.paused && state.current.mode !== 2)
         vertical = 4.7;
     };
-    const foliage = world.children.filter((o) => o.userData.foliage);
-    const sky = new T.Color("#96ccfa"),
-      night = new T.Color("#14223e");
     const lamps: T.PointLight[] = [];
     if (!room)
-      for (const z of [0, -25, -46, -65, -87]) {
-        const lamp = new T.PointLight(0xffc27b, 0, 21, 1.6);
-        lamp.position.set(-2, 5, z);
+      for (const [x, y, z] of [
+        [2, 5, 100],
+        [20, 5, 66],
+        [-9, 14, 14],
+        [2.5, 5, -42],
+        [12, 14, -66],
+        [26, 5, -86],
+      ]) {
+        const lamp = new T.PointLight(0xffc98a, 0, 46, 1.5);
+        lamp.position.set(x, y, z);
         lamps.push(lamp);
         scene.add(lamp);
       }
@@ -156,59 +183,54 @@ export default function Walk({
         "Pickleball",
         "Cricket",
       ].includes(room);
-    scene.background = new T.Color(inside ? "#eee8dd" : "#abd9ff");
-    if (!inside) {
-      const dome = new T.Mesh(
-        new T.SphereGeometry(185, 24, 16),
-        new T.ShaderMaterial({
-          side: T.BackSide,
-          depthWrite: false,
-          uniforms: {
-            zenith: { value: scene.background },
-            horizon: { value: new T.Color() },
-          },
-          vertexShader:
-            "varying float elevation; void main(){elevation=normalize(position).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-          fragmentShader: `uniform vec3 zenith,horizon; varying float elevation;
-        void main(){gl_FragColor=vec4(mix(horizon,zenith,smoothstep(-.04,.7,elevation)),1.);
-        #include <colorspace_fragment>
-        }`,
-        }),
-      );
-      dome.renderOrder = -1;
-      dome.onBeforeRender = () => {
-        dome.material.uniforms.horizon.value.copy(scene.fog!.color);
-      };
-      scene.add(dome);
-    }
-    scene.fog = new T.Fog(inside ? "#ede8da" : "#e8ede6", 30, 110);
-    const sun = new T.DirectionalLight(0xffefdb, inside ? 1 : 2.35);
-    sun.castShadow = !inside;
-    sun.shadow.mapSize.setScalar(software ? 512 : 1024);
+    scene.background = new T.Color(inside ? "#e9e6df" : "#a9cbe6");
+    if (inside) indoorLight(scene, renderer);
+    else
+      outdoorSky(scene, () => {
+        dirty = true;
+      });
+    const haze = new T.Color("#c3d3df"),
+      dusk = new T.Color("#0b1120");
+    scene.fog = new T.Fog(inside ? "#e9e6df" : "#c3d3df", 70, 620);
+    const sun = new T.DirectionalLight(0xfff0d8, inside ? 1.1 : 3.4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.setScalar(software ? 1024 : 2048);
     Object.assign(sun.shadow.camera, {
-      left: -28,
-      right: 28,
-      top: 28,
-      bottom: -28,
-      near: 0.1,
-      far: 124,
+      left: -48,
+      right: 48,
+      top: 48,
+      bottom: -48,
+      near: 1,
+      far: 230,
     });
-    sun.shadow.bias = -0.00045;
-    sun.shadow.normalBias = 0.035;
-    const ambient = new T.HemisphereLight(
-      0xfffaff,
-      inside ? 0xddedff : 0xffe1c3,
-      inside ? 1.72 : 1.85,
-    );
-    scene.add(sun, sun.target, ambient);
     if (inside) {
+      // The light sits just under the ceiling, so only furniture casts shadows.
+      Object.assign(sun.shadow.camera, {
+        left: -9,
+        right: 9,
+        top: 11,
+        bottom: -11,
+        near: 0.02,
+        far: 9,
+      });
+      sun.position.set(0.5, 3.35, 0.6);
+    }
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.05;
+    sun.shadow.radius = inside ? 5 : 2;
+    // Sunlit paving throws warm light back into shaded walls.
+    const bounce = new T.HemisphereLight(0xe3ebf5, 0xd8bd94, inside ? 0 : 0.95);
+    scene.add(sun, sun.target, bounce);
+    if (inside) {
+      scene.environmentIntensity = 0.55;
+      scene.add(new T.HemisphereLight(0xffffff, 0xd8d2c8, 0.9));
       for (const z of [-5, 3]) {
-        const light = new T.PointLight(0xfff4e0, 17, 9, 1.7);
-        light.position.set(0, 3.62, z);
+        const light = new T.PointLight(0xfff6e8, 16, 11, 1.5);
+        light.position.set(0, 3.5, z);
         scene.add(light);
       }
     }
-    renderer.shadowMap.enabled = !inside;
+    renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     const shadow = new T.Mesh(
       new T.CircleGeometry(0.45, 20),
@@ -222,9 +244,10 @@ export default function Walk({
     shadow.rotation.x = -Math.PI / 2;
     scene.add(shadow);
     actor.root.traverse((m) => (m.castShadow = false));
+    students.forEach((n) => n.root.traverse((m) => (m.castShadow = false)));
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
-    let shadowAt = Infinity;
+    const shadowAt = new T.Vector2(Infinity, Infinity);
     const keys = new Set<string>();
     let yaw = 0,
       pitch = 0.045,
@@ -273,15 +296,21 @@ export default function Walk({
             : q === "High"
               ? 2200000
               : software
-                ? 400000
-                : 1050000) /
+                ? 240000
+                : 1800000) /
             (w * h),
         ),
       );
-      renderer.shadowMap.enabled = !inside && q !== "Low";
+      renderer.shadowMap.enabled = q !== "Low" && (!software || q === "High");
       renderer.shadowMap.needsUpdate = true;
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      const detail = software ? 1024 : q === "High" ? 4096 : 2048;
+      if (sun.shadow.mapSize.x !== detail) {
+        sun.shadow.mapSize.setScalar(detail);
+        sun.shadow.map?.dispose();
+        sun.shadow.map = null;
+      }
       dirty = true;
     };
     const watch = new ResizeObserver(resize);
@@ -329,7 +358,7 @@ export default function Walk({
         hop.current();
       }
       if (e.code === "KeyR") {
-        cameraMode(0);
+        cameraMode(1);
         reset(room ? position.current : 0);
       }
       if (e.code === "KeyM") {
@@ -464,17 +493,11 @@ export default function Walk({
           return;
         if (
           now - lastDraw <
-          (software ? 300 : preview ? 42 : quality === "Low" ? 125 : 50)
+          (software ? 1500 : preview ? 42 : quality === "Low" ? 125 : 50)
         )
           return;
       }
       lastDraw = now;
-      if (surroundings)
-        surroundings.visible =
-          drone ||
-          (preview && camera.position.y > 8) ||
-          (!preview && pos.z > 0 && cos < 0);
-
       if (!inside) {
         const dark =
           light === "Night"
@@ -482,16 +505,16 @@ export default function Walk({
             : light === "Cycle"
               ? (1 - Math.cos((time * Math.PI) / 60)) / 2
               : 0;
-        (scene.background as T.Color).copy(sky).lerp(night, dark);
-        scene
-          .fog!.color.copy(sky)
-          .lerp(new T.Color("#f6efdc"), 0.66)
-          .lerp(night, dark);
-        sun.intensity = 2.15 - dark * 1.92;
-        ambient.intensity = 1.74 - dark * 1.32;
+        scene.backgroundIntensity = 1 - dark * 0.95;
+        scene.environmentIntensity = 0.95 - dark * 0.87;
+        bounce.intensity = 0.95 - dark * 0.88;
+        scene.fog!.color.copy(haze).lerp(dusk, dark);
+        sun.intensity = 3.4 * (1 - dark) + 0.12 * dark;
+        night.value = dark;
+        wind.value = reduced || software ? 0 : time;
         lamps.forEach((l) => {
           l.visible = light !== "Day" && quality !== "Low";
-          l.intensity = dark * 42;
+          l.intensity = dark * 130;
         });
       }
       if (!room) {
@@ -504,21 +527,26 @@ export default function Walk({
           }
         }
         students.forEach((npc, i) => {
-          const t = (reduced ? 0 : time) * 0.11 + i * 2;
+          const span = Math.hypot(npc.b[0] - npc.a[0], npc.b[1] - npc.a[1]),
+            lap = ((reduced ? 0 : time) * 1.15 + i * 9) % (span * 2),
+            back = lap > span,
+            t = (back ? span * 2 - lap : lap) / span,
+            ux = (npc.b[0] - npc.a[0]) / span,
+            uz = (npc.b[1] - npc.a[1]) / span;
           npc.root.position.set(
-            i === 1 ? -1.72 : 1.62,
+            npc.a[0] + ux * span * t - uz * npc.shift,
             0,
-            -27 - i * 23 + Math.sin(t) * 10,
+            npc.a[1] + uz * span * t + ux * npc.shift,
           );
-          npc.root.rotation.y = Math.cos(t) > 0 ? Math.PI : 0;
+          npc.root.rotation.y = back
+            ? Math.atan2(ux, uz)
+            : Math.atan2(-ux, -uz);
           npc.root.visible =
-            quality !== "Low" && Math.abs(npc.root.position.z - pos.z) < 34;
-          if (!paused && !reduced) npc.animate(dt, Math.abs(Math.cos(t)) * 2.6);
+            quality !== "Low" &&
+            npc.root.position.distanceTo(camera.position) < 70 &&
+            !blocked(npc.root.position.x, npc.root.position.z, 0.2);
+          if (!paused && !reduced) npc.animate(dt, 1.3);
         });
-        if (!reduced)
-          foliage.forEach(
-            (mesh, i) => (mesh.position.x = 0.045 * Math.sin(time * 1.3 + i)),
-          );
       }
       dirty = false;
       actor.animate(dt, Math.hypot(velX, velZ));
@@ -526,30 +554,21 @@ export default function Walk({
       actor.root.visible = !first || preview;
       const target = new T.Vector3(pos.x, 1.55 + pos.y, pos.z);
       if (preview) {
-        actor.root.position.z = camera.aspect < 1 ? 7 : 2.75;
+        // Slow drift across the plaza toward Block E and the sculpture.
+        actor.root.visible = false;
         const portrait = camera.aspect < 1;
-        camera.fov = portrait ? 60 : 51;
-        const t = reduced ? 0 : (1 - Math.cos(time * 0.12)) * 0.5;
-        camera.position.set(
-          (portrait ? 0.85 : 1.75) + t * 3,
-          (portrait ? 2.05 : 1.85) + t * t * 17,
-          (portrait ? 14 : 17.7) + t * 6,
-        );
-        camera.lookAt(
-          portrait ? 0 : -4.25 - t * 5,
-          (portrait ? 3.55 : 2.94) + t * 2,
-          -t * t * 27,
-        );
+        camera.fov = portrait ? 66 : 54;
+        const t = reduced ? 0 : (1 - Math.cos(time * 0.07)) * 0.5;
+        camera.position.set(9.5 - t * 7, 1.9 + t * 3.2, 2 - t * 7);
+        camera.lookAt(portrait ? 2 : 13 - t * 3, 8.6, 34);
       } else if (drone) {
         camera.fov = 54;
         actor.root.visible = true;
-        const altitude = 48 + pitch * 8;
-        camera.position.set(pos.x + sin * 20, altitude, pos.z + cos * 20);
+        const altitude = 62 + pitch * 10;
+        camera.position.set(pos.x + sin * 42, altitude, pos.z + cos * 42);
         camera.lookAt(target);
-        (scene.fog as T.Fog).near = 62;
       } else {
-        (scene.fog as T.Fog).near = 30;
-        camera.fov = first ? 72 : camera.aspect < 0.7 ? 76 : 61;
+        camera.fov = first ? 66 : camera.aspect < 0.7 ? 76 : 61;
         const radius = first ? 0 : 4.35;
         const dir = new T.Vector3(
           sin * Math.cos(pitch),
@@ -559,7 +578,9 @@ export default function Walk({
         let length = radius;
         for (let i = 0.15; i < radius; i += 0.13) {
           if (
-            !pass(pos.x + dir.x * i, pos.z + dir.z * i, 0.1) ||
+            (room
+              ? !pass(pos.x + dir.x * i, pos.z + dir.z * i, 0.1)
+              : blocked(pos.x + dir.x * i, pos.z + dir.z * i, 0.1)) ||
             1.55 + dir.y * i < 0.32 ||
             (inside && 1.55 + dir.y * i > 3.45)
           ) {
@@ -568,25 +589,8 @@ export default function Walk({
           }
         }
         camera.position.copy(target).addScaledVector(dir, length);
-        if (
-          !room &&
-          !first &&
-          length > 3 &&
-          Math.abs(pos.z - layout.landmarks.sculpture[1]) < 4 &&
-          pos.x < 0
-        ) {
-          const shoulder =
-            0.76 *
-            Math.max(
-              0,
-              1 - Math.abs(pos.z - layout.landmarks.sculpture[1]) / 4,
-            );
-          const x = camera.position.x + cos * shoulder,
-            z = camera.position.z - sin * shoulder;
-          if (pass(x, z, 0.14)) camera.position.set(x, camera.position.y, z);
-        }
         camera.rotation.set(-pitch, yaw, 0, "YXZ");
-        actor.root.visible = length > 0.74;
+        actor.root.visible = !first && length > 0.74;
       }
       if (transition < 1) {
         transition = Math.min(1, transition + dt * 2.6);
@@ -596,15 +600,21 @@ export default function Walk({
       }
       camera.updateProjectionMatrix();
       shadow.position.set(pos.x, room && !inside ? 0.096 : 0.019, pos.z);
-      if (Math.abs(pos.z - shadowAt) > 12) {
-        shadowAt = pos.z;
-        sun.position.set(18, 35, pos.z + 17);
-        sun.target.position.set(0, 0, pos.z);
+      shadow.visible = actor.root.visible;
+      const fx = preview ? 4 : pos.x,
+        fz = preview ? 16 : pos.z;
+      if (!inside && Math.hypot(fx - shadowAt.x, fz - shadowAt.y) > 9) {
+        shadowAt.set(fx, fz);
+        sun.target.position.set(fx, 0, fz);
+        sun.position
+          .copy(sunDirection)
+          .multiplyScalar(110)
+          .add(sun.target.position);
         renderer.shadowMap.needsUpdate = true;
       }
       details.forEach((m) => {
         if (!m.boundingSphere) m.computeBoundingSphere();
-        m.visible = m.boundingSphere!.center.distanceTo(camera.position) < 46;
+        m.visible = m.boundingSphere!.center.distanceTo(camera.position) < 75;
       });
       renderer.render(scene, camera);
       canvas.dataset.camera = ["Third person", "First person", "Aerial"][mode];
@@ -614,8 +624,8 @@ export default function Walk({
         pin.current.setAttribute("cy", String(pos.z));
       }
       if (dot.current) {
-        dot.current.style.left = 50 + (pos.x * 100) / 76 + "%";
-        dot.current.style.top = ((pos.z + 104) * 100) / 120 + "%";
+        dot.current.style.left = ((pos.x + 74) * 100) / 168 + "%";
+        dot.current.style.top = ((pos.z + 114) * 100) / 266 + "%";
         dot.current.style.transform =
           "translate(-50%,-50%) rotate(" + -yaw + "rad)";
       }
@@ -652,17 +662,31 @@ export default function Walk({
       scene.traverse((o) => {
         if (o instanceof T.Mesh || o instanceof T.LineSegments) {
           o.geometry.dispose();
-          o.material.map?.dispose();
-          o.material.dispose();
+          for (const m of [o.material].flat()) {
+            m.map?.dispose();
+            m.normalMap?.dispose();
+            m.dispose();
+          }
           if (o instanceof T.InstancedMesh) o.dispose();
         }
       });
+      scene.environment?.dispose();
+      if (scene.background instanceof T.Texture) scene.background.dispose();
       renderer.dispose();
     };
   }, [room]);
+  useEffect(() => {
+    if (!preview)
+      history.replaceState(
+        null,
+        "",
+        "#walk=" + encodeURIComponent(room || stops[index].title),
+      );
+  }, [room, index, preview]);
+  useEffect(() => () => history.replaceState(null, "", location.pathname), []);
   function travel(i: number) {
     guide(-1);
-    cameraMode(0);
+    cameraMode((m) => (m === 2 ? 1 : m));
     position.current = i;
     setIndex(i);
     if (room) enter("");
@@ -680,24 +704,28 @@ export default function Walk({
     stick.current!.style.transform =
       "translate(" + (x / d) * 36 + "px," + (y / d) * 36 + "px)";
   }
-  const stop = stops[index];
+  const stop = stops[index],
+    block = blockAt[stop.title];
+  function step(name: string) {
+    inspect(false);
+    guide(-1);
+    cameraMode(1);
+    enter(name);
+  }
   const match = (name: string) =>
     name.toLowerCase().includes(filter.trim().toLowerCase());
   function plan(large = false) {
     return (
       <svg
         className={large ? "routeMap" : ""}
-        viewBox="-38 -104 76 120"
+        viewBox="-74 -114 168 266"
         width="110"
         height="174"
         aria-label="Campus plan"
       >
-        <path
-          d="M0 10V-96 M-12 -25H12 M-12 -46H14 M0 -63H13 M-12 -81H0"
-          fill="none"
-          stroke="white"
-          strokeWidth={5}
-        />
+        {layout.walkable.map((ring, i) => (
+          <polygon key={i} points={ring.join(" ")} fill="#fff" />
+        ))}
         {layout.buildings.map((b) => (
           <g key={b.id} transform={"translate(" + b.position.join(" ") + ")"}>
             <rect
@@ -707,33 +735,52 @@ export default function Walk({
               width={b.dimensions[0]}
               height={b.dimensions[1]}
               rx="1"
-              fill={b.label ? "#717f69" : "#bbc2ae"}
+              fill={b.label ? "#717f69" : "#a9b29c"}
             />
-            {b.label && (
+            {(b.label || b.id === "Hostel") && (
               <text
                 textAnchor="middle"
-                fontSize="5"
+                fontSize={b.label ? 11 : 7}
+                fontWeight="700"
                 fill="white"
-                x={-6 * Math.sin((b.rotation * Math.PI) / 180)}
-                y={2 - 6 * Math.cos((b.rotation * Math.PI) / 180)}
+                x={
+                  (-b.dimensions[1] / 2) *
+                  Math.sin((b.rotation * Math.PI) / 180)
+                }
+                y={
+                  3 -
+                  (b.dimensions[1] / 2) * Math.cos((b.rotation * Math.PI) / 180)
+                }
               >
-                {b.id === "Canteen" ? "Café" : b.id}
+                {b.id}
               </text>
             )}
           </g>
         ))}
-        <path d="M-5 0H5" stroke="#8c243a" strokeWidth="2" />
+        <rect x="3" y="-92" width="44" height="15" rx="2" fill="#c9a566" />
         <text
-          x="0"
-          y="14"
+          x="25"
+          y="-82"
           textAnchor="middle"
-          fontSize="4"
+          fontSize="7"
+          fontWeight="700"
+          fill="#4b3512"
+        >
+          FOOD COURT
+        </text>
+        <rect x="14.2" y="-2" width="11.6" height="16" rx="2" fill="#8fa9b8" />
+        <path d="M-2 102L6 106" stroke="#8c243a" strokeWidth="3" />
+        <text
+          x="24"
+          y="110"
+          textAnchor="middle"
+          fontSize="8"
           fontWeight="700"
           fill="#632631"
         >
           GATE
         </text>
-        <g transform="translate(29 -94)" fill="#40533e">
+        <g transform="translate(82 -96) scale(2)" fill="#40533e">
           <path d="M0 -6L-2.5 1L0 -1L2.5 1Z" />
           <text y="6" fontSize="4.5" fontWeight="700" textAnchor="middle">
             N
@@ -745,7 +792,7 @@ export default function Walk({
           className="trail"
           fill="none"
           stroke="#008879"
-          strokeWidth="1.4"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
           pointerEvents="none"
@@ -755,7 +802,7 @@ export default function Walk({
             key={i}
             cx={s.x}
             cy={s.z}
-            r={destination === i ? 2.6 : large ? 1.45 : 0}
+            r={destination === i ? 4.4 : large ? 2.8 : 0}
             fill="#008879"
             onClick={() => {
               if (!large) return;
@@ -771,10 +818,10 @@ export default function Walk({
             ref={pin}
             cx={stop.x}
             cy={stop.z}
-            r="1.9"
+            r="3.4"
             fill="#ab2639"
             stroke="#fff"
-            strokeWidth=".5"
+            strokeWidth="1"
             pointerEvents="none"
           />
         )}
@@ -849,7 +896,7 @@ export default function Walk({
               title="Reset (R)"
               aria-label="Reset position"
               onClick={() => {
-                cameraMode(0);
+                cameraMode(1);
                 jump.current(room ? index : 0);
               }}
             >
@@ -871,6 +918,7 @@ export default function Walk({
               onClick={() => inspect(true)}
             >
               <Info size={18} />
+              {!room && block && <span>Block {block} floors</span>}
             </button>
             <button
               onClick={() => {
@@ -930,14 +978,46 @@ export default function Walk({
                 <p>
                   {!room && index === 10
                     ? "The white ornamental oak and its black stone planter are modelled from photographs taken in June 2026."
-                    : viewInfo(room || stop.name)}
+                    : viewInfo(room || stop.name, stop.title)}
                 </p>
+                {!room && block && (
+                  <div className="floors">
+                    {(
+                      university.blocks[block].floors as [string, string[]][]
+                    ).map(([floor, items]) => (
+                      <section key={floor}>
+                        <b>{floor === "Ground" ? "G" : floor}</b>
+                        <div>
+                          <span>{items.join(" · ")}</span>
+                          {spacesIn(block, floor).map((r) => (
+                            <button key={r} onClick={() => step(r)}>
+                              <Footprints size={14} /> {r}
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
+                    {spacesIn(block, "").length > 0 && (
+                      <section>
+                        <b>+</b>
+                        <div>
+                          <span>Also in this block, floor not published</span>
+                          {spacesIn(block, "").map((r) => (
+                            <button key={r} onClick={() => step(r)}>
+                              <Footprints size={14} /> {r}
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                )}
                 {!room &&
                   services
-                    .filter((v) =>
-                      stop.title === "Block D"
-                        ? v.info.includes("Block D")
-                        : stop.title === "Block E" && /E[AB]/.test(v.info),
+                    .filter(
+                      (v) =>
+                        (block === "D" && v.info.includes("Block D")) ||
+                        (block === "E" && /E[AB]/.test(v.info)),
                     )
                     .map((v) => (
                       <a
@@ -946,7 +1026,7 @@ export default function Walk({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {v.name} ↗
+                        {v.name} · {v.info} ↗
                       </a>
                     ))}
                 <button onClick={() => visit(room || stop.name)}>
@@ -1021,7 +1101,7 @@ export default function Walk({
                         key={r}
                         onClick={() => {
                           if (r === room) jump.current(index);
-                          cameraMode(0);
+                          cameraMode((m) => (m === 2 ? 1 : m));
                           guide(-1);
                           enter(r);
                           show(false);

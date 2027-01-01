@@ -5,27 +5,27 @@ export type Stop = {
   z: number;
   yaw: number;
 };
+// Positions are metres from the map pin. Yaw 0 looks north, a positive turn looks west.
 export const stops: Stop[] = [
-  ["Main Gate", "Main Gate", 0, 7, 0],
-  ["Main Gate - Temple", "Entrance path", 0, -6, 0],
-  ["Centre point connecting", "Central junction", 0, -12, 0],
-  ["Central Area/Block E", "Block E", -1, -25, Math.PI / 2],
-  ["Central Area/Block E", "Aircraft courtyard", 0, -21, -Math.PI / 2],
-  ["Block B", "Block B", -3, -46, Math.PI / 2],
-  ["Block A", "Block A", 2, -63, -Math.PI / 2],
-
+  ["Main Gate", "Main Gate", -2.3, 113, -0.45],
+  ["Main Gate - Temple", "Entrance path", 7.1, 93.4, -0.45],
+  ["Centre point connecting", "Central junction", 31, 47, 0.45],
+  ["Central Area/Block E", "Block E", 2.5, 9.5, 2.84],
+  ["Central Area/Block E", "Aircraft courtyard", 11.5, 15.5, -0.85],
+  ["Block B", "Block B", 36, -71.5, Math.PI],
+  ["Block A", "Block A", 9.5, -71, Math.PI / 2],
   [
     "Block C - Enfield - Fronius - Food court connecting",
     "Block C",
-    0,
-    -81,
-    Math.PI / 2,
+    3.6,
+    -36,
+    0.85,
   ],
-  ["Block D", "Block D", 0, -91, 0],
-  ["Canteen", "Food court", 3, -46, -Math.PI / 2],
-  ["Central Area/Block E", "Silver Oak sculpture", -3, -25, Math.PI / 2],
-  ["Temple", "Temple approach", 2, -10, -Math.PI / 2],
-  ["EV Charging & Parking", "Parking forecourt", -6, 7, Math.PI / 2],
+  ["Block D", "Block D", 9, -9.5, Math.PI / 2],
+  ["Canteen", "Food court", 5, -74.5, -1.05],
+  ["Central Area/Block E", "Silver Oak sculpture", 7, 12.6, 2.84],
+  ["Temple", "Temple approach", 12.4, 84.6, 1.1],
+  ["EV Charging & Parking", "Parking forecourt", -8, 121, 1.25],
 ].map((row) => {
   const [name, title, x, z, yaw] = row as [
     string,
@@ -36,6 +36,15 @@ export const stops: Stop[] = [
   ];
   return { name, title, x, z, yaw };
 });
+// The block whose floor guide applies at each stop
+export const blockAt: Record<string, "A" | "B" | "C" | "D" | "E"> = {
+  "Block A": "A",
+  "Block B": "B",
+  "Block C": "C",
+  "Block D": "D",
+  "Block E": "E",
+  "Silver Oak sculpture": "E",
+};
 export const rooms = [
   "E-B Foyer 2",
   "Drone Simulator Area & Offices",

@@ -19,10 +19,11 @@ The supplied area snapshots are ready to use. Open the URL printed by Vite. Use 
 
 ## Explore
 
-Explore Campus starts a third-person Three.js walkthrough at the Main Gate. The landing page is a live rendering of the same model. Use WASD or arrows to move, Shift to run, Space to jump, drag to look and C or V to cycle third-person, first-person and aerial tracking cameras. R resets to the gate outdoors or the current room spawn. Escape opens pause settings. Choose graphics quality, outdoor day/night lighting or a two-minute cycle and optional wind audio. On touchscreens use the joystick and drag on the scene. The shirt button changes the avatar's jacket. Collision checks cover building volumes and major props.
+Explore Campus starts a first-person Three.js walkthrough at the Main Gate. The landing page is a live rendering of the same model. Use WASD or arrows to move, Shift to run, Space to jump, drag to look and C or V to cycle first-person, aerial and third-person cameras. R resets to the gate outdoors or the current room spawn. Escape opens pause settings. Choose graphics quality, outdoor day/night lighting or a two-minute cycle and optional wind audio. On touchscreens use the joystick and drag on the scene. The shirt button changes the avatar's jacket. Collision checks cover building volumes and major props.
 
+- **Block floors** or E at a block lists what is on each floor, with buttons that step into the modelled rooms there. Links such as `#walk=Block%20D` or `#walk=Library` open the walkthrough at that place, so a location can be shared.
 - **Locations** or M opens a searchable plan of 13 outdoor viewpoints and 67 separate studies. Choose Route to follow moving teal markers to an exterior stop. The route distance is in simulated metres. Select the destination banner to cancel. Outside returns to the last exterior stop. The mini-map follows the character in model coordinates.
-- E opens location information. **Official view** opens a related university panorama. The aircraft display uses the Block E courtyard scene. Look around to locate the aircraft. The official viewer may ask about audio. Use the bottom selector or arrows to change the initial panorama. The chosen start cannot track subsequent movement inside the university's cross-origin frame.
+- **Official view** opens a related university panorama. The aircraft display uses the Block E courtyard scene. Look around to locate the aircraft. The official viewer may ask about audio. Use the bottom selector or arrows to change the initial panorama. The chosen start cannot track subsequent movement inside the university's cross-origin frame.
 - **3D Overview** supports orbit, pan and zoom. Select a label to walk at the corresponding location. Switch to Area map to view the geographic dataset in three dimensions.
 - **2D Map** switches between the Overture snapshot and the supplied Microsoft outlines with OpenStreetMap roads. Tan segments in the Microsoft layer carry private access tags. Drag to pan, zoom with the buttons and select a footprint for provenance. Missing WebGL2 falls back to SVG.
 - **Campus Directory** links to the original 78 published tour entries, relevant 3D studies, colleges and services. Main Drone View and Silver Oak link to the orbit view as their 3D equivalent.
@@ -30,12 +31,16 @@ Explore Campus starts a third-person Three.js walkthrough at the Main Gate. The 
 
 ## Editable model
 
-[Campus layout](data/campus-layout.json) defines estimated facade centres, width and depth, heights, floor counts, materials, collision footprints, quarter-turn rotations, entrance reference points, landmark centres and the walking path. The model uses local metres, with X east, Y up and Z south. The pin is the geographic origin and the gate offset is estimated. Edit [viewpoints](src/stops.ts) and [overview pins](src/World.tsx) together with layout changes. Keep the supplied Silver-Oak-3D-Sources folder alongside src. Run npm run build after edits.
+[Campus layout](data/campus-layout.json) defines facade centres, width and depth, heights, floor counts, rotations, landmark centres, walkable areas and the route graph. Units are metres from the map pin, with X east, Y up and Z south. [University data](data/university.json) holds the facts, block floor guides and room descriptions, each tied to a source. Edit [viewpoints](src/stops.ts) and [overview pins](src/World.tsx) together with layout changes. Keep the supplied Silver-Oak-3D-Sources folder alongside src. Run npm run build after edits.
 
 [Gate](SOU-Walk.jpg) · [Route map](SOU-Map.jpg) · [Courtyard](SOU-Plaza.jpg) · [Aerial camera](SOU-Aerial.jpg) · [Mobile](SOU-Mobile.jpg) · [Night](SOU-Night.jpg)
 
 ## Accuracy
 
-The 3D walkthrough is a visual interpretation of public views. The campus path is a simplified playable arrangement. Scale, block spacing, floor counts, landscaping, signage, furniture, exterior assignments and transitions are illustrative. Several related rooms share a model template. Room studies are isolated, with no claimed geographic placement or verified connection to a door. The 3D scene is not a survey, a routing tool or a full digital twin. The geographic map includes neighbouring buildings with incomplete coverage and no confirmed university assignments. Use the live official views for comparison.
+**From published sources:** building outlines and the service road (Microsoft footprints, OpenStreetMap), department and floor lists (directory boards in the official tour, the NAAC report and university pages) and the look of each place (official tour).
+
+**Estimated:** which footprint is which block, heights, facade spacing, planting, furniture and room sizes. Block identities were inferred from sightlines and links in the official tour. Several related rooms share a model template, and rooms open separately from the grounds without modelled corridors or stairs. Neighbouring buildings are plain massing.
+
+The model is not a survey or an indoor navigation tool. Sources disagree on a few points, listed in [sources](DATA_SOURCES.md). Confirm a room with the university before an appointment.
 
 See [architecture](ARCHITECTURE.md), [sources](DATA_SOURCES.md), [pipeline](DATA_PIPELINE.md), [licences](ASSET_LICENSES.md), [testing](TESTING.md), [deployment](DEPLOYMENT.md) and [contribution guide](CONTRIBUTING.md).

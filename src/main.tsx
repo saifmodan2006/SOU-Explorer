@@ -100,7 +100,11 @@ function Panorama({ name, ready }: { name: string; ready: () => void }) {
   );
 }
 function App() {
-  const [mode, setMode] = useState(-1),
+  // Links such as #walk=Block%20D open the walkthrough at that place.
+  const linked = decodeURIComponent(
+    /^#walk=(.+)/.exec(location.hash)?.[1] ?? "",
+  );
+  const [mode, setMode] = useState(linked ? 3 : -1),
     [panel, open] = useState(""),
     [item, select] = useState<Entry>(),
     [query, search] = useState(""),
@@ -174,7 +178,7 @@ function App() {
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
   );
-  const [start, choose] = useState(""),
+  const [start, choose] = useState(linked),
     [unsupported, disable] = useState(false);
   const home = mode === -1;
   const [quality, setQuality] = useState("Auto"),
@@ -305,8 +309,8 @@ function App() {
                 Campus <span>3D</span>
               </h1>
               <p>
-                Explore the courtyard, find your block and step inside the labs.
-                Compare each stop with the university’s panoramic views.
+                Walk from the gate to your block, read its floor guide and step
+                inside the labs, library and hostel without leaving home.
               </p>
               <button
                 className="cta"
@@ -511,8 +515,11 @@ function App() {
                 the university.
               </p>
               <p>
-                The walkable model interprets public campus views. Dimensions,
-                paths and room connections are approximate. Use Locations to
+                The grounds follow open building footprints and the mapped
+                service road. Block names, heights and facades are interpreted
+                from the official tour, so treat distances as approximate.
+                Department lists come from the floor boards, the NAAC report and
+                university pages, checked on 1 January 2027. Use Locations to
                 switch spaces, drag to look and press V to change camera. The
                 live tour runs on university servers. Its controls, cookies and
                 media are managed by Silver Oak. The selector shows the starting
@@ -526,7 +533,7 @@ function App() {
                 Area data © OpenStreetMap contributors (ODbL), Microsoft Global
                 ML Building Footprints (CDLA Permissive 2.0) and Overture Maps.
                 Sculpture studies based on June 2026 photographs by Udaysou
-                (CC0).
+                (CC0). Surface textures and sky from Poly Haven (CC0).
               </p>
               <External url={site}>
                 Silver Oak University · Logo and wordmark
@@ -593,7 +600,9 @@ function App() {
                     <span>
                       {e.name}
                       <small>
-                        {e.category === "On campus" ? e.info : e.category}
+                        {["On campus", "At a glance"].includes(e.category)
+                          ? e.info
+                          : e.category}
                       </small>
                     </span>
                     <ChevronRight size={18} />

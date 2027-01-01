@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 import { rooms, stops } from "../src/stops";
 import { scenes, sceneURL } from "../src/directory";
 import { buildCampus } from "../src/campus";
+import layout from "../data/campus-layout.json" with { type: "json" };
+const start = "-2.30,113.00";
 test("all ground stops and room spawns allow movement", async () => {
   // Geometry only. Font textures are checked separately in Chromium.
   const previous = globalThis.document;
@@ -47,8 +49,23 @@ test("all ground stops and room spawns allow movement", async () => {
           )
           .toBe(true);
     }
-    for (let z = 7; z >= -96; z -= 0.25)
-      expect.soft(area.pass(0, z), "central path " + z).toBe(true);
+    const at = (name: string) =>
+      layout.nodes[name as keyof typeof layout.nodes];
+    for (const [from, to] of layout.edges) {
+      const [ax, az] = at(from),
+        [bx, bz] = at(to),
+        steps = Math.ceil(Math.hypot(bx - ax, bz - az) * 4);
+      for (let i = 0; i <= steps; i++)
+        expect
+          .soft(
+            area.pass(
+              ax + ((bx - ax) * i) / steps,
+              az + ((bz - az) * i) / steps,
+            ),
+            `${from} to ${to} at ${i}/${steps}`,
+          )
+          .toBe(true);
+    }
     for (const name of rooms) {
       const { pass, world } = buildCampus(name);
       const outdoor = [
@@ -73,9 +90,14 @@ test("all ground stops and room spawns allow movement", async () => {
         )
         .toBeGreaterThan(70);
     }
-    expect(area.pass(3.1, 0)).toBe(false);
-    expect(area.pass(10, -24)).toBe(false);
-    expect(area.pass(-16, -24)).toBe(false);
+    for (const [what, x, z] of [
+      ["aircraft plinth", ...layout.landmarks.aircraft],
+      ["sculpture planter", ...layout.landmarks.sculpture],
+      ["Block E", -7, 50],
+      ["Block D", -12, -11],
+      ["outside the grounds", 120, 0],
+    ] as [string, number, number][])
+      expect(area.pass(x, z), what).toBe(false);
   } finally {
     Object.defineProperty(globalThis, "document", {
       configurable: true,
@@ -90,7 +112,7 @@ test("walk, run, change camera, reset and compare a room", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Explore Campus").click();
   const c = page.locator(".walk canvas");
-  await expect(c).toHaveAttribute("data-position", "0.00,7.00", {
+  await expect(c).toHaveAttribute("data-position", start, {
     timeout: 20000,
   });
   await page.keyboard.down("Shift");
@@ -101,11 +123,11 @@ test("walk, run, change camera, reset and compare a room", async ({ page }) => {
         Number((await c.getAttribute("data-position"))?.split(",")[1]),
       { timeout: 22000 },
     )
-    .toBeLessThan(0);
+    .toBeLessThan(107);
   await page.keyboard.up("w");
   await page.keyboard.up("Shift");
   await page.keyboard.press("r");
-  await expect(c).toHaveAttribute("data-position", "0.00,7.00");
+  await expect(c).toHaveAttribute("data-position", start);
   const first = await c.screenshot();
   await page.getByLabel("Change camera").click();
   expect((await c.screenshot()).equals(first)).toBe(false);
@@ -131,7 +153,7 @@ test("touch joystick moves the avatar and resets", async ({ browser }) => {
   await p.goto("/");
   await p.getByText("Explore Campus").tap();
   const canvas = p.locator(".walk canvas");
-  await expect(canvas).toHaveAttribute("data-position", "0.00,7.00", {
+  await expect(canvas).toHaveAttribute("data-position", start, {
     timeout: 20000,
   });
   const b = (await p.locator(".stick").boundingBox())!;
@@ -146,13 +168,13 @@ test("touch joystick moves the avatar and resets", async ({ browser }) => {
         Number((await canvas.getAttribute("data-position"))?.split(",")[1]),
       { timeout: 15000 },
     )
-    .toBeLessThan(6);
+    .toBeLessThan(112);
   await session.send("Input.dispatchTouchEvent", {
     type: "touchEnd",
     touchPoints: [],
   });
   await p.getByLabel("Reset position").tap();
-  await expect(canvas).toHaveAttribute("data-position", "0.00,7.00");
+  await expect(canvas).toHaveAttribute("data-position", start);
   await p.close();
 });
 
@@ -160,7 +182,7 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Explore Campus").click();
   const c = page.locator(".walk canvas");
-  await expect(c).toHaveAttribute("data-position", "0.00,7.00", {
+  await expect(c).toHaveAttribute("data-position", start, {
     timeout: 25000,
   });
   await page.keyboard.press("Space");
@@ -168,9 +190,9 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
     .poll(async () => Number(await c.getAttribute("data-height")))
     .toBeGreaterThan(0);
   await page.keyboard.press("c");
-  await expect(c).toHaveAttribute("data-camera", "First person");
-  await page.keyboard.press("c");
   await expect(c).toHaveAttribute("data-camera", "Aerial");
+  await page.keyboard.press("c");
+  await expect(c).toHaveAttribute("data-camera", "Third person");
   await page.keyboard.press("m");
   await expect(page.locator(".mapDialog .universityLogo")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -179,9 +201,9 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
   await page.getByLabel("Guide to Block D", { exact: true }).click();
   await expect(page.locator(".radar .trail")).toHaveAttribute(
     "points",
-    /0,7.*0,-91/,
+    /^-2.3,113 .*32,45 .*9,-9.5$/,
   );
-  await expect(page.locator(".guiding")).toContainText("98 m");
+  await expect(page.locator(".guiding")).toContainText("142 m");
   await page.keyboard.press("e");
   await expect(page.getByLabel("Close information")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -191,5 +213,23 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
   await page.getByLabel("Graphics").selectOption("Low");
   await page.getByRole("button", { name: "Resume" }).click();
   await page.keyboard.press("c");
-  await expect(c).toHaveAttribute("data-camera", "Third person");
+  await expect(c).toHaveAttribute("data-camera", "First person");
+});
+
+test("linked block opens its floor guide and steps into a room", async ({
+  page,
+}) => {
+  await page.goto("/#walk=Block%20D");
+  const c = page.locator(".walk canvas");
+  await expect(c).toHaveAttribute("data-location", "Block D", {
+    timeout: 25000,
+  });
+  await page.getByLabel("Location information").click();
+  await expect(page.locator(".floors")).toContainText(
+    "Engineering Drawing Hall",
+  );
+  await page.locator(".floors button").first().click();
+  await expect(c).toHaveAttribute("data-location", /Ignite/);
+  await page.getByLabel("Exit explorer").click();
+  await expect(page).not.toHaveURL(/#walk/);
 });

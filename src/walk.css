@@ -592,3 +592,54 @@
     padding: 10px 3px;
   }
 }
+
+.walkBar button:first-child span {
+  margin-left: 7px;
+}
+.destinations .floors {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 18px;
+}
+.destinations .floors section {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #e4dfd3;
+}
+.destinations .floors b {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #1d3fae;
+  color: #fff;
+}
+.destinations .floors section:nth-child(even) b {
+  background: #2f6f6c;
+}
+.destinations .floors span {
+  display: block;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.destinations .floors button {
+  display: inline-flex;
+  width: auto;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 7px 0 0;
+  padding: 6px 12px;
+  border: 1px solid #d5cebf;
+  border-radius: 18px;
+  background: #fffdf7;
+  font-size: 13px;
+}
+
+.walkBar button:first-child:has(span) {
+  width: auto;
+  padding-inline: 16px;
+  white-space: nowrap;
+}
