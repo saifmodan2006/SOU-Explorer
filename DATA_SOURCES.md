@@ -1,6 +1,6 @@
 # Data register
 
-Checked 2026-12-31 UTC (2027-01-01 in Ahmedabad). Confidence refers to the stated use.
+Original inventory dated 2026-12-31 UTC. Confidence refers to the stated use.
 
 |Source|Use and confidence|Rights|
 |---|---|---|
@@ -15,7 +15,7 @@ The study window is not a campus boundary. Blank areas may indicate missing data
 
 ## Visual reference notes
 
-The official tour was opened through its public UI. No panorama tiles, photographs, screenshots or university logos are packaged. Every individual scene source link is built by appending #media-name= and the URL-encoded name from src/directory.ts to the official tour URL.
+The official tour was opened through its public UI. The production bundle contains original geometry and links to the hosted viewer. Every individual scene source link is built by appending #media-name= and the URL-encoded name from src/directory.ts to the official tour URL.
 
 |Observed source views|Visible cues used|Limits|
 |---|---|---|
@@ -27,3 +27,13 @@ The official tour was opened through its public UI. No panorama tiles, photograp
 |Sports views|Court finishes, pool lane marks, cricket enclosure and tree cover|Separate visual studies. No claim about real adjacency|
 
 Confidence is moderate for visible object types and colour families. Confidence is low for relative geometry. The walkthrough uses these observations for design only. Two aerial/video entries are represented by the shared orbit view. The official tour remains the authoritative visual reference.
+
+## Supplied reference pack
+
+[Pack notes](Silver-Oak-3D-Sources/DATA.md) and [link index](Silver-Oak-3D-Sources/sources.json) identify the source of each layer. The 77 still views in tour.json and tour.csv omit the video slot. The 152 hotspots describe menu jumps. The original directory retains all 78 entries. The official player was checked at indices 1, 78, 68, 69, 2, 3, 5, 4, 6, 58, 67, 20, 7, 15, 19 and 61. The drone introduction has extreme perspective distortion. The gate placement and parcel assignments remain estimates. LJ Campus reached the disclaimer, with unreliable rendering after dismissal. No camera or performance match was verified.
+
+The [reels](https://silveroakuni.ac.in/reels) and ten linked video samples supplied secondary context for the approaches, E Block, reception, auditorium, cafeteria, campus life, sports, library, Ignite and housing. Room colour and material choices prioritize the tour. The [construction page](https://rkbuildcon.org/projects/silver-oak-university) and [prospectus](https://sapiou.silveroakuni.ac.in/colleges/common/pdfs/Prospectus_sou.pdf) are context only.
+
+The six published location records use [IGNITE](https://ignite.silveroakuni.ac.in/index.php/contact), [health](https://silveroakuni.ac.in/health-care-services), [placements](https://silveroakuni.ac.in/overview-placement), [design](https://soid.silveroakuni.ac.in/contact-us), [business](https://soibm.silveroakuni.ac.in/contact-us) and [aviation](https://socat.silveroakuni.ac.in/contact-us). EA and EB remain labels. Geometry and floor counts are estimates. The [library page](https://silveroakuni.ac.in/library) and tour differ, so libraryFloor defaults to null.
+
+The supplied local layer has 114 Microsoft candidates and 15 OpenStreetMap line features, including private roads. Its projection already uses metres. ms-000, ms-043, ms-057, ms-059, ms-068, ms-099 and ms-110 are marked for review and omitted from the 3D context.

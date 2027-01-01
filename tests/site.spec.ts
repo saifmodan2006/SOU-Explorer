@@ -17,12 +17,23 @@ test("published scene index", () => {
 });
 test("directory and tour keyboard controls", async ({ page }) => {
   await page.goto("/");
+  const logo = page.locator("header .universityLogo");
+  await expect(logo).toHaveAttribute("src", "./silver-oak.svg");
+  await expect(logo).toHaveJSProperty("complete", true);
+  expect(
+    await logo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+  ).toBeGreaterThan(0);
   await page.getByText("360° Tour").click();
+  await expect(logo).toBeVisible();
   const frame = page.locator("iframe");
   await expect(frame).toHaveAttribute("src", /Main%20Gate$/);
   await page.keyboard.press("w");
   await expect(frame).toHaveAttribute("src", /Central%20Area%2FBlock%20E/);
   await page.getByLabel("Search directory").click();
+  await expect(page.locator("dialog .universityLogo")).toHaveAttribute(
+    "src",
+    "./silver-oak.svg",
+  );
   await page.getByRole("button", { name: "Resources", exact: true }).click();
   await page.getByPlaceholder("Search the directory").fill("Library");
   await page.locator(".results button").last().click();
@@ -52,6 +63,10 @@ test("3D, zoom and map", async ({ page }) => {
   console.log(stats);
   await page.getByText("2D Map").click();
   await expect(page.locator(".map path")).toHaveCount(187);
+  await page.getByLabel("Switch building dataset").click();
+  await expect(page.locator(".map path")).toHaveCount(144);
+  await expect(page.locator(".map path[id^=osm-]")).toHaveCount(15);
+  await expect(page.locator(".map path[stroke='#c48863']")).toHaveCount(5);
   await page.getByLabel("Zoom in").click();
   await expect(page.locator(".map>g")).toHaveAttribute("transform", /1.25/);
   await page.getByLabel("Reset map").click();

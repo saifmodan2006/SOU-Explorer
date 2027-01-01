@@ -1,3 +1,4 @@
+import { route } from "../src/guidance";
 import { test, expect } from "@playwright/test";
 import { rooms, stops } from "../src/stops";
 import { scenes, sceneURL } from "../src/directory";
@@ -36,7 +37,16 @@ test("all ground stops and room spawns allow movement", async () => {
       ]),
     ];
     expect(names.sort()).toEqual(actual.sort());
-    for (const s of stops) expect.soft(area.pass(s.x, s.z), s.title).toBe(true);
+    for (const s of stops) {
+      expect.soft(area.pass(s.x, s.z), s.title).toBe(true);
+      for (const other of stops)
+        expect
+          .soft(
+            Number.isFinite(route(s, other, area.pass).length),
+            s.title + " to " + other.title,
+          )
+          .toBe(true);
+    }
     for (let z = 7; z >= -96; z -= 0.25)
       expect.soft(area.pass(0, z), "central path " + z).toBe(true);
     for (const name of rooms) {
@@ -144,4 +154,42 @@ test("touch joystick moves the avatar and resets", async ({ browser }) => {
   await p.getByLabel("Reset position").tap();
   await expect(canvas).toHaveAttribute("data-position", "0.00,7.00");
   await p.close();
+});
+
+test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Explore Campus").click();
+  const c = page.locator(".walk canvas");
+  await expect(c).toHaveAttribute("data-position", "0.00,7.00", {
+    timeout: 25000,
+  });
+  await page.keyboard.press("Space");
+  await expect
+    .poll(async () => Number(await c.getAttribute("data-height")))
+    .toBeGreaterThan(0);
+  await page.keyboard.press("c");
+  await expect(c).toHaveAttribute("data-camera", "First person");
+  await page.keyboard.press("c");
+  await expect(c).toHaveAttribute("data-camera", "Aerial");
+  await page.keyboard.press("m");
+  await expect(page.locator(".mapDialog .universityLogo")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).not.toBeVisible();
+  await page.keyboard.press("m");
+  await page.getByLabel("Guide to Block D", { exact: true }).click();
+  await expect(page.locator(".radar .trail")).toHaveAttribute(
+    "points",
+    /0,7.*0,-91/,
+  );
+  await expect(page.locator(".guiding")).toContainText("98 m");
+  await page.keyboard.press("e");
+  await expect(page.getByLabel("Close information")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  await page.getByLabel("Outdoor lighting").selectOption("Night");
+  await page.getByLabel("Graphics").selectOption("Low");
+  await page.getByRole("button", { name: "Resume" }).click();
+  await page.keyboard.press("c");
+  await expect(c).toHaveAttribute("data-camera", "Third person");
 });

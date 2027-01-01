@@ -1,3 +1,4 @@
+import { UniversityLogo } from "./UniversityLogo";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -16,6 +17,7 @@ import {
   Menu,
   ChevronLeft,
   Info,
+  Settings2,
 } from "lucide-react";
 import {
   site,
@@ -175,6 +177,32 @@ function App() {
   const [start, choose] = useState(""),
     [unsupported, disable] = useState(false);
   const home = mode === -1;
+  const [quality, setQuality] = useState("Auto"),
+    [light, setLight] = useState("Day"),
+    [sound, setSound] = useState(false);
+  useEffect(() => {
+    if (!sound || mode !== 3 || panel) return;
+    const audio = new AudioContext();
+    const buffer = audio.createBuffer(
+      1,
+      audio.sampleRate * 3,
+      audio.sampleRate,
+    );
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() - 0.5;
+    const wind = audio.createBufferSource(),
+      filter = audio.createBiquadFilter(),
+      gain = audio.createGain();
+    wind.buffer = buffer;
+    wind.loop = true;
+    filter.frequency.value = 580;
+    gain.gain.value = 0.085;
+    wind.connect(filter).connect(gain).connect(audio.destination);
+    wind.start();
+    return () => {
+      void audio.close();
+    };
+  }, [sound, mode, panel]);
   return (
     <div className={home ? "landing" : "explorer"}>
       {((home && !unsupported) || mode === 3) && (
@@ -183,6 +211,9 @@ function App() {
             key={start}
             start={start}
             preview={home}
+            quality={quality}
+            light={light}
+            settings={() => open("Settings")}
             paused={!!panel}
             visit={visit}
             fallback={() => {
@@ -193,15 +224,20 @@ function App() {
         </Suspense>
       )}
       <header>
-        <button className="brand" onClick={() => go(-1)}>
-          <img src="/oak.svg" alt="" />
-          SOU <span>Explorer</span>
+        <button
+          className="brand"
+          aria-label="Silver Oak University home"
+          onClick={() => go(-1)}
+        >
+          <UniversityLogo />
         </button>
         {home ? (
           <>
             <nav>
               <button onClick={directory}>Campus Directory</button>
-              <button onClick={() => open("About")}>About</button>
+              <button onClick={() => open("Settings")}>
+                <Settings2 size={17} /> Controls
+              </button>
               <External url={site}>University Website</External>
             </nav>
             <button
@@ -230,6 +266,9 @@ function App() {
               })}
             </div>
             <div className="tools">
+              <button aria-label="Settings" onClick={() => open("Settings")}>
+                <Settings2 size={19} />
+              </button>
               <button aria-label="Search directory" onClick={directory}>
                 <Search />
               </button>
@@ -263,11 +302,11 @@ function App() {
               <h1>
                 Silver Oak
                 <br />
-                University<span>.</span>
+                Campus <span>3D</span>
               </h1>
               <p>
-                Walk the campus in 3D, step inside the labs and compare each
-                stop with the official tour.
+                Explore the courtyard, find your block and step inside the labs.
+                Compare each stop with the university’s panoramic views.
               </p>
               <button
                 className="cta"
@@ -349,7 +388,7 @@ function App() {
           <footer>
             <span>
               <Info size={15} />
-              Independent student project · Approximate 3D reconstruction
+              Unofficial 3D campus simulation. Approximate layout.
             </span>
             <button onClick={() => open("About")}>
               Sources & credits <ArrowUpRight size={15} />
@@ -389,10 +428,57 @@ function App() {
         }}
       >
         <article>
+          <UniversityLogo />
           <button className="close" aria-label="Close" onClick={() => open("")}>
             <X />
           </button>
-          {panel === "Views" ? (
+          {panel === "Settings" ? (
+            <div className="preferences">
+              <h2>{mode === 3 ? "Paused" : "Controls & settings"}</h2>
+              <p>
+                WASD or arrows to walk. Drag to look, hold Shift to run and
+                press Space to jump. C cycles cameras, M opens the map, E opens
+                location details and R resets. Esc pauses or resumes.
+              </p>
+              <p>
+                On touchscreens, use the joystick and swipe to look. Select a
+                destination in Locations to follow the teal dots.
+              </p>
+              <label>
+                Graphics
+                <select
+                  value={quality}
+                  onChange={(e) => setQuality(e.target.value)}
+                >
+                  {["Auto", "Low", "High"].map((q) => (
+                    <option key={q}>{q}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Outdoor lighting
+                <select
+                  value={light}
+                  onChange={(e) => setLight(e.target.value)}
+                >
+                  {["Day", "Night", "Cycle"].map((q) => (
+                    <option key={q}>{q}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Wind ambience
+                <input
+                  type="checkbox"
+                  checked={sound}
+                  onChange={(e) => setSound(e.target.checked)}
+                />
+              </label>
+              <button className="cta" onClick={() => open("")}>
+                {mode === 3 ? "Resume" : "Done"}
+              </button>
+            </div>
+          ) : panel === "Views" ? (
             <>
               <h2>Choose a starting view</h2>
               <div className="results" style={{ height: "65dvh" }}>
@@ -409,14 +495,16 @@ function App() {
             </>
           ) : panel === "Menu" ? (
             <>
-              <h2>SOU Explorer</h2>
+              <h2>Silver Oak Campus 3D</h2>
               <button onClick={directory}>Campus Directory</button>
-              <button onClick={() => open("About")}>About</button>
+              <button onClick={() => open("Settings")}>
+                <Settings2 size={17} /> Controls
+              </button>
               <External url={site}>University Website</External>
             </>
           ) : panel === "About" ? (
             <>
-              <h2>About SOU Explorer</h2>
+              <h2>About Silver Oak Campus 3D</h2>
               <p>
                 An independent student project exploring Silver Oak University
                 in Gota Gam, Ahmedabad, Gujarat 382481. It is not endorsed by
@@ -434,6 +522,15 @@ function App() {
                 height for missing data. For real visits, check with the
                 university.
               </p>
+              <p>
+                Area data © OpenStreetMap contributors (ODbL), Microsoft Global
+                ML Building Footprints (CDLA Permissive 2.0) and Overture Maps.
+                Sculpture studies based on June 2026 photographs by Udaysou
+                (CC0).
+              </p>
+              <External url={site}>
+                Silver Oak University · Logo and wordmark
+              </External>
               <External url={tour}>Official 360° tour</External>
               <External url={site + "infrastructure"}>
                 Campus photographs
@@ -454,10 +551,10 @@ function App() {
               <External url="https://docs.overturemaps.org/attribution/">
                 Overture Maps · Google Open Buildings and Microsoft
               </External>
-              <a href="/area.geojson" download>
+              <a href="./area.geojson" download>
                 Download area GeoJSON
               </a>
-              <a href="/NOTICE.txt" target="_blank">
+              <a href="./NOTICE.txt" target="_blank">
                 Software and font licences
               </a>
             </>
@@ -495,7 +592,9 @@ function App() {
                   <button key={e.name} onClick={() => details(e.name)}>
                     <span>
                       {e.name}
-                      <small>{e.category}</small>
+                      <small>
+                        {e.category === "On campus" ? e.info : e.category}
+                      </small>
                     </span>
                     <ChevronRight size={18} />
                   </button>

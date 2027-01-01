@@ -1,0 +1,488 @@
+{
+  "type": "FeatureCollection",
+  "credit": "© OpenStreetMap contributors, https://www.openstreetmap.org/copyright",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "osm-365666838-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.53476707544446,
+            23.0879
+          ],
+          [
+            72.5352673,
+            23.0887424
+          ],
+          [
+            72.5356429,
+            23.0893194
+          ],
+          [
+            72.5362036,
+            23.0902164
+          ],
+          [
+            72.536857,
+            23.091245
+          ],
+          [
+            72.5368491,
+            23.0913614
+          ],
+          [
+            72.5367779,
+            23.0914342
+          ],
+          [
+            72.5363666,
+            23.0916233
+          ],
+          [
+            72.53660960738831,
+            23.0923
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "tertiary",
+        "name": "Prasang Party Plot Road",
+        "osm_way": 365666838,
+        "osm_version": 13
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-365666839-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5363666,
+            23.0916233
+          ],
+          [
+            72.53478230266492,
+            23.0923
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 365666839,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-365666840-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5339307538166,
+            23.0923
+          ],
+          [
+            72.5330055,
+            23.0895718
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 365666840,
+        "osm_version": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-365666841-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5352673,
+            23.0887424
+          ],
+          [
+            72.5344794,
+            23.0890313
+          ],
+          [
+            72.5344194,
+            23.0890533
+          ],
+          [
+            72.5330055,
+            23.0895718
+          ],
+          [
+            72.5318,
+            23.08996962320254
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 365666841,
+        "osm_version": 7
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-451826307-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.53211110441612,
+            23.0879
+          ],
+          [
+            72.5325305,
+            23.0885844
+          ],
+          [
+            72.5330055,
+            23.0895718
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 451826307,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-451826308-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5325305,
+            23.0885844
+          ],
+          [
+            72.53439026396893,
+            23.0879
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 451826308,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-451826562-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5352673,
+            23.0887424
+          ],
+          [
+            72.5361315,
+            23.0884775
+          ],
+          [
+            72.5373,
+            23.088077459269662
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 451826562,
+        "osm_version": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-679411205-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5373,
+            23.08939298118673
+          ],
+          [
+            72.5367916,
+            23.0893301
+          ],
+          [
+            72.5362036,
+            23.0902164
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 679411205,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-679411207-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5373,
+            23.091323786775177
+          ],
+          [
+            72.5368491,
+            23.0913614
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "osm_way": 679411207,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-757281198-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5348437,
+            23.0897275
+          ],
+          [
+            72.5349509,
+            23.0899118
+          ]
+        ]
+      },
+      "properties": {
+        "access": "private",
+        "highway": "service",
+        "osm_way": 757281198,
+        "osm_version": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-757281198-1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5349509,
+            23.0899118
+          ],
+          [
+            72.5352412,
+            23.0904108
+          ],
+          [
+            72.5353922,
+            23.0908034
+          ],
+          [
+            72.535386,
+            23.0908355
+          ],
+          [
+            72.535365,
+            23.0908604
+          ],
+          [
+            72.53531,
+            23.0908622
+          ],
+          [
+            72.5351837,
+            23.0908108
+          ],
+          [
+            72.5351151,
+            23.0908051
+          ],
+          [
+            72.5346529,
+            23.0908029
+          ],
+          [
+            72.534614,
+            23.0907902
+          ],
+          [
+            72.534593,
+            23.0907706
+          ],
+          [
+            72.5345978,
+            23.0900983
+          ],
+          [
+            72.5346025,
+            23.0900683
+          ],
+          [
+            72.5346184,
+            23.0900499
+          ],
+          [
+            72.5349509,
+            23.0899118
+          ]
+        ]
+      },
+      "properties": {
+        "access": "private",
+        "highway": "service",
+        "osm_way": 757281198,
+        "osm_version": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-757281199-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5344794,
+            23.0890313
+          ],
+          [
+            72.5345679,
+            23.0891985
+          ],
+          [
+            72.5348437,
+            23.0897275
+          ]
+        ]
+      },
+      "properties": {
+        "access": "private",
+        "highway": "service",
+        "osm_way": 757281199,
+        "osm_version": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-1069914757-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5350291,
+            23.0896403
+          ],
+          [
+            72.5356429,
+            23.0893194
+          ]
+        ]
+      },
+      "properties": {
+        "highway": "residential",
+        "source": "maxar",
+        "osm_way": 1069914757,
+        "osm_version": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-1268944928-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.53396061404091,
+            23.0879
+          ],
+          [
+            72.5339764,
+            23.0879388
+          ],
+          [
+            72.5340048,
+            23.0879508
+          ],
+          [
+            72.5340243,
+            23.0879496
+          ],
+          [
+            72.53417290640125,
+            23.0879
+          ]
+        ]
+      },
+      "properties": {
+        "access": "private",
+        "highway": "residential",
+        "osm_way": 1268944928,
+        "osm_version": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "osm-1555099344-0",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            72.5344194,
+            23.0890533
+          ],
+          [
+            72.5343798,
+            23.0889605
+          ],
+          [
+            72.534152,
+            23.0884266
+          ],
+          [
+            72.5341621,
+            23.0883635
+          ],
+          [
+            72.5342019,
+            23.0882822
+          ],
+          [
+            72.5342626,
+            23.0882074
+          ],
+          [
+            72.5343691,
+            23.0881484
+          ],
+          [
+            72.5346405,
+            23.0880367
+          ]
+        ]
+      },
+      "properties": {
+        "access": "private",
+        "highway": "service",
+        "osm_way": 1555099344,
+        "osm_version": 1
+      }
+    }
+  ]
+}

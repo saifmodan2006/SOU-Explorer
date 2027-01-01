@@ -1,5 +1,10 @@
+import { universityLogo } from "./UniversityLogo";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import layout from "../data/campus-layout.json" with { type: "json" };
+import { areaModel } from "./model";
+import { survey, conflicts } from "./geo";
 import * as T from "three";
-export function buildCampus(room = "") {
+export function buildCampus(room = "", redraw?: () => void) {
   const outdoor = [
     "Swimming Pool",
     "Cricket",
@@ -16,8 +21,9 @@ export function buildCampus(room = "") {
     string,
     { geo: T.BufferGeometry; m: T.Matrix4[]; c: T.Color[]; detail: boolean }
   >();
+  const glazing = new T.BoxGeometry();
   const unit = new T.BoxGeometry(),
-    ball = new T.SphereGeometry(0.5, 16, 10),
+    ball = new T.SphereGeometry(0.5, 12, 7),
     leaf = new T.IcosahedronGeometry(0.5, 0),
     pole = new T.CylinderGeometry(0.44, 0.5, 1, 9);
   let tx = 0,
@@ -53,6 +59,7 @@ export function buildCampus(room = "") {
     detail = false,
   ) {
     const [a, b] = local(x, z);
+    if (c === glass && geo === unit) geo = glazing;
     const key = geo.id + "-" + detail + "-" + Math.floor((b + 10) / 24);
     if (!batches.has(key)) batches.set(key, { geo, m: [], c: [], detail });
     const batch = batches.get(key)!;
@@ -72,6 +79,9 @@ export function buildCampus(room = "") {
     brick = "#c05541",
     iron = "#362f34",
     gold = "#ae7542";
+  // The DOM and scene share a single vector source. Rasterize at the
+  // sign resolution so lettering stays crisp at grazing camera angles.
+  let logo: HTMLImageElement | undefined;
   function sign(
     text: string,
     x: number,
@@ -99,9 +109,37 @@ export function buildCampus(room = "") {
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
+    const branded = text.replace("|", " ") === "SILVER OAK UNIVERSITY";
+    if (branded && typeof Image !== "undefined") {
+      if (!logo) {
+        logo = new Image();
+        logo.src = universityLogo;
+      }
+      const image = logo;
+      const paint = () => {
+        const scale = Math.min(canvas.width / 263, canvas.height / 75) * 0.94;
+        const width = 263 * scale,
+          height = 75 * scale;
+        ctx.fillStyle = "#fffdf6";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+          image,
+          (canvas.width - width) / 2,
+          (canvas.height - height) / 2,
+          width,
+          height,
+        );
+        map.needsUpdate = true;
+        redraw?.();
+      };
+      if (image.complete && image.naturalWidth) queueMicrotask(paint);
+      else image.addEventListener("load", paint, { once: true });
+    }
     const mesh = new T.Mesh(
       new T.PlaneGeometry(w, h),
-      new T.MeshLambertMaterial({ map }),
+      branded
+        ? new T.MeshBasicMaterial({ map })
+        : new T.MeshLambertMaterial({ map }),
     );
     const [a, b] = local(x, z);
     mesh.position.set(a, y, b);
@@ -117,7 +155,7 @@ export function buildCampus(room = "") {
   for (let r = 0; r < 16; r++)
     for (let i = 0; i < 16; i++) {
       const v =
-        Math.floor(rand() * 19) + (r % 3 === 0 && i % 2 === 0 ? 90 : 170);
+        Math.floor(rand() * 19) + (r % 3 !== 0 && i % 2 === 0 ? 73 : 184);
       ctx.fillStyle = "rgb(" + (v + 9) + " " + (v + 3) + " " + (v - 5) + ")";
       const x = i * 64,
         y = r * 64;
@@ -198,8 +236,8 @@ export function buildCampus(room = "") {
         -a,
         -0.62,
       );
-      for (let j = 0; j < 4; j++) {
-        const s = 1.28 + rand() * 1.55;
+      for (let j = 0; j < 7; j++) {
+        const s = 0.8 + rand() * 1.3;
         shape(
           x + u * (1 + rand() * 1.8),
           h * 0.79 + rand() * 2.15,
@@ -230,18 +268,19 @@ export function buildCampus(room = "") {
     width: number,
     floors: number,
     label: string,
-    style = "normal",
+    style: string,
+    h: number,
+    depth: number,
+    base: string,
+    collision: string,
   ) {
     place(x, z, a);
-    const h = floors * 3.3,
-      base =
-        style === "E" ? "#e5ddd1" : style === "hostel" ? "#e7dcda" : "#e9dbbf";
-    solid(0, -6, width, 12);
-    shape(0, h / 2, -6, width, h, 12, base);
-    shape(0, h, -6, width + 0.45, 0.54, 12.5, cream);
-    shape(0, h + 0.42, -6, width, 0.36, 12, "#b5ab9f");
-    for (const s of [-1, 1])
-      shape(0, h + 0.76, -6 + s * 5.86, width, 0.83, 0.24, cream);
+    if (collision === "footprint") solid(0, -depth / 2, width, depth);
+    shape(0, h / 2, -depth / 2, width, h, depth, base);
+    shape(0, h, -depth / 2, width + 0.45, 0.54, depth + 0.5, cream);
+    shape(0, h + 0.42, -depth / 2, width, 0.36, depth, "#b5ab9f");
+    for (const edge of [-0.14, 0.14 - depth])
+      shape(0, h + 0.76, edge, width, 0.83, 0.24, cream);
     if (style !== "E" && floors > 3) {
       for (let j = -width / 2 + 2; j < width / 2 - 1; j += 2.6)
         for (let i = 0; i < 2; i++)
@@ -249,12 +288,20 @@ export function buildCampus(room = "") {
       shape(-width / 2 + 2.6, h + 1.5, -9.1, 4, 2.27, 3.8, cream);
     }
     for (const side of [-1, 1]) {
-      shape(side * (width / 2 - 0.1), h + 0.74, -6, 0.24, 1.3, 12, cream);
+      shape(
+        side * (width / 2 - 0.1),
+        h + 0.74,
+        -depth / 2,
+        0.24,
+        1.3,
+        depth,
+        cream,
+      );
       for (let j = 1; j < floors; j++)
-        for (let k = 2; k < 12; k += 3)
+        for (let k = 2; k < depth; k += 3)
           shape(
             side * (width / 2 + 0.03),
-            j * 3.3 + 1.6,
+            (j * h) / floors + 1.6,
             -k,
             0.16,
             1.36,
@@ -263,7 +310,7 @@ export function buildCampus(room = "") {
           );
     }
     for (let j = 1; j < floors; j++) {
-      let y = j * 3.3 + 1.55;
+      let y = (j * h) / floors + 1.55;
       for (let k = 2; k < width; k += 4) {
         let xx = k - width / 2,
           wide = style === "E" ? 3.15 : 2.24;
@@ -447,7 +494,7 @@ export function buildCampus(room = "") {
         solid(0, -3, 22, 15);
         for (let i = -10; i <= 10; i += 2)
           shape(i, 0.056, -3, 0.18, 0.012, 14.5, "#136891");
-        wing(0, -14, 0, 28, 2, "", "hostel");
+        wing(0, -14, 0, 28, 2, "", "hostel", 6.6, 12, "#e7dcda", "footprint");
         place();
         for (let x = -14; x <= 14; x += 4)
           shape(x, 3, -13.33, 0.28, 6.5, 0.37, brick);
@@ -1104,6 +1151,28 @@ export function buildCampus(room = "") {
 
   if (room) exhibit();
   else {
+    // Leave a clear buffer around the interpreted campus and omit ambiguous roofs.
+    const [gx, gz] = layout.gateOffsetXZ;
+    const context = areaModel(
+      survey.filter((f) => {
+        if (conflicts.has(f.id)) return false;
+        const points = (
+          f.geometry.type === "Polygon"
+            ? f.geometry.coordinates[0]
+            : f.geometry.coordinates
+        ) as number[][];
+        return (
+          points.every(([x]) => x < gx - 38) ||
+          points.every(([x]) => x > gx + 38) ||
+          points.every(([, z]) => z < gz - 115) ||
+          points.every(([, z]) => z > gz + 29)
+        );
+      }),
+      true,
+    );
+    context.position.set(-gx, -0.08, -gz);
+    context.name = "Surroundings";
+    world.add(context);
     // Gate portal and sidewall lettering
     for (const s of [-1, 1]) {
       solid(s * 3.14, 0, 1.42, 1.4);
@@ -1114,40 +1183,54 @@ export function buildCampus(room = "") {
         shape(s * 2.18, 1.36, -1.93 + j * 0.11, 0.065, 2.55, 0.05, "#672e32");
       solid(s * 2.27, -0.9, 0.2, 2);
     }
-    shape(0, 6.15, 0, 7.7, 1.42, 1.42, "#f2ece1");
-    sign("SILVER OAK|UNIVERSITY", 0.46, 6.15, 0.726, 3.3, 1.27, "#f2ece1");
-    shape(-1.7, 6.19, 0.74, 0.94, 0.94, 0.07, "#588775", ball);
-    for (let i = 0; i < 7; i++)
-      shape(
-        -1.7 + Math.sin(i * 0.9) * 0.33,
-        6.19 + Math.cos(i * 0.9) * 0.33,
-        0.8,
-        0.23,
-        0.23,
-        0.05,
-        "#799784",
-        ball,
+    // Pale stone lintel, recessed fascia, coping, and terracotta piers.
+    shape(0, 6.22, 0, 7.85, 1.67, 1.55, "#e2cfb1");
+    shape(0, 7.1, 0, 8.06, 0.16, 1.79, "#fff8e7");
+    shape(0, 5.38, 0, 7.92, 0.13, 1.68, "#a77d56");
+    for (const side of [-1, 1]) {
+      shape(0, 6.22, side * 0.79, 7.7, 1.51, 0.07, "#fffdf6");
+      sign(
+        "SILVER OAK|UNIVERSITY",
+        0,
+        6.22,
+        side * 0.837,
+        5.27,
+        1.5,
+        "#fffdf6",
+        brick,
+        side === 1 ? 0 : Math.PI,
       );
+      const x = side * 3.14;
+      shape(x, 0.28, 0, 1.59, 0.54, 1.58, "#934132");
+      shape(x, 0.6, 0, 1.55, 0.11, 1.54, "#e2c7a4");
+      shape(x, 5.2, 0, 1.56, 0.28, 1.55, "#ab4936");
+      for (let j = 0; j < 14; j++)
+        shape(x, 0.83 + j * 0.307, 0.71, 1.4, 0.019, 0.016, "#a84431");
+      for (const edge of [-1, 1])
+        shape(x + edge * 0.63, 2.91, 0.736, 0.1, 4.44, 0.07, "#d47759");
+      shape(x, 4.3, 0.81, 0.32, 0.52, 0.16, "#513f37");
+      shape(x, 4.3, 0.905, 0.24, 0.36, 0.045, "#ffe8b7");
+    }
     shape(6.75, 1.25, 0, 6.1, 2.5, 0.65, "#ad4c3e");
     shape(6.75, 2.56, 0, 6.18, 0.15, 0.88, cream);
-    sign(
-      "SILVER OAK|UNIVERSITY",
-      6.65,
-      1.32,
-      0.36,
-      5.4,
-      1.7,
-      "#ad4c3e",
-      "#ffd16f",
-    );
+    shape(6.71, 1.6, 0.35, 5.12, 1.55, 0.12, "#ac8251");
+    sign("SILVER OAK|UNIVERSITY", 6.71, 1.6, 0.42, 4.98, 1.42);
     solid(6.75, 0, 6.1, 0.8);
-    wing(-13, -1, 0, 16, 7, "", "hostel");
-    wing(-14, -26, Math.PI / 2, 24, 9, "BLOCK E", "E");
-    wing(-13, -49, Math.PI / 2, 20, 6, "BLOCK B", "B");
-    wing(15, -63, -Math.PI / 2, 18, 6, "BLOCK A");
-    wing(-13, -79, Math.PI / 2, 24, 5, "BLOCK C");
-    wing(1, -99, 0, 28, 5, "BLOCK D");
-    wing(18, -45, -Math.PI / 2, 15, 1, "CANTEEN");
+    for (const b of layout.buildings) {
+      wing(
+        b.position[0],
+        b.position[1],
+        (b.rotation * Math.PI) / 180,
+        b.dimensions[0],
+        b.floors,
+        b.label,
+        b.style,
+        b.height,
+        b.dimensions[1],
+        b.material,
+        b.collision,
+      );
+    }
     place(17, -45, -Math.PI / 2);
     for (let j = -6; j < 7; j += 3) {
       shape(j, 1.42, 0.1, 2.65, 2.67, 0.15, glass);
@@ -1165,8 +1248,7 @@ export function buildCampus(room = "") {
     }
     shape(0, 3.87, 4, 15, 0.15, 8, cream);
     for (let j of [-4, 4]) bench(j, 5);
-    wing(15, -84, -Math.PI / 2, 18, 4, "");
-    wing(23, -25, -Math.PI / 2, 24, 4, "");
+
     place();
     // Side kiosks, green awnings and approach
     shape(14, 1.67, -2, 8, 3.34, 5, cream);
@@ -1188,11 +1270,11 @@ export function buildCampus(room = "") {
     shape(-5, 2.88, -7, 3, 0.18, 10, "#237f68");
     for (let i = 0; i < 3; i++)
       shape(-3.55, 1.44, -3 - i * 4, 0.08, 2.88, 0.08, iron);
-    shape(4.72, 1.57, -7, 0.34, 3.14, 14, "#a86651");
-    solid(4.72, -7, 0.34, 14);
-    shape(4.72, 3.72, -7, 0.15, 1.2, 14, "#c8c6bb");
+    shape(4.72, 1.57, -4, 0.34, 3.14, 8, "#a86651");
+    solid(4.72, -4, 0.34, 8);
+    shape(4.72, 3.72, -4, 0.15, 1.2, 8, "#c8c6bb");
     for (let x of [-2.9, 2.9]) shape(x, 0.014, -7, 0.24, 0.028, 14, "#dfad5f");
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       tree(3.85, -2.8 - i * 3.35, 5 + rand());
       planter(3.78, -1.6 - i * 3.35);
     }
@@ -1214,7 +1296,7 @@ export function buildCampus(room = "") {
     for (let z = -37; z >= -91; z -= 12)
       for (const s of [-1, 1]) bench(s * 4.8, z);
     // Courtyard plinth and small display aircraft
-    place(10, -24);
+    place(layout.landmarks.aircraft[0], layout.landmarks.aircraft[1]);
     solid(0, 0, 12, 15);
     shape(0, 0.32, 0, 12, 0.64, 15, "#a8947e");
     shape(0, 0.68, 0, 11.8, 0.12, 14.8, cream);
@@ -1233,8 +1315,171 @@ export function buildCampus(room = "") {
     }
     shape(0, 1.11, 4, 0.22, 0.83, 0.44, iron, ball);
     place();
+    // Cast concrete seating, polished planter and scrolled metal oak.
+    const { sculpture, parking, temple } = layout.landmarks;
+    place(sculpture[0], sculpture[1], Math.PI / 2);
+    solid(0, 0, 6.6, 1.85);
+    shape(0, 0.48, 0, 6.6, 0.96, 1.85, "#302e30");
+    shape(0, 0.96, 0, 6.75, 0.12, 1.95, "#15191c");
+    for (let k = -3; k <= 3; k++) {
+      shape(k, 0.49, 0.935, 0.014, 0.9, 0.01, "#847f76");
+      planter(k, 0, 0.56);
+    }
+    const scrolls: T.Vector3[][] = [];
+    function curl(
+      x: number,
+      y: number,
+      r: number,
+      phase: number,
+      hand: number,
+    ) {
+      const curve = [];
+      for (let k = 0; k <= 32; k++) {
+        const a = phase + hand * k * 0.225,
+          radius = r * (1 - 0.026 * k);
+        curve.push(
+          new T.Vector3(x + Math.cos(a) * radius, y + Math.sin(a) * radius, 0),
+        );
+      }
+      scrolls.push(curve);
+    }
+    curl(0, 1.73, 0.72, Math.PI / 2, 1);
+    for (const side of [-1, 1]) {
+      scrolls.push([
+        new T.Vector3(0, 2.44, 0),
+        new T.Vector3(side * 0.29, 2.85, 0),
+        new T.Vector3(side * 0.18, 3.54, 0),
+        new T.Vector3(side * 0.84, 4.56, 0),
+      ]);
+      for (let j = 0; j < 4; j++) {
+        const y = 3.07 + j * 0.64;
+        const span = [1.12, 1.58, 1.47, 0.91][j];
+        for (let k = 0; k < 2; k++)
+          curl(
+            side * (span - k * 0.69),
+            y,
+            0.47,
+            side === 1 ? Math.PI : 0,
+            side,
+          );
+      }
+    }
+    curl(0, 5.39, 0.48, -Math.PI / 2, 1);
+    const oakMaterial = new T.MeshStandardMaterial({
+      color: 0xfff9e4,
+      roughness: 0.36,
+    });
+    const curls = scrolls.map(
+      (path) =>
+        new T.TubeGeometry(new T.CatmullRomCurve3(path), 36, 0.074, 6, false),
+    );
+    const oak = new T.Mesh(mergeGeometries(curls), oakMaterial);
+    curls.forEach((g) => g.dispose());
+    oak.position.set(sculpture[0], 0, sculpture[1]);
+    oak.rotation.y = Math.PI / 2;
+    oak.castShadow = true;
+    world.add(oak);
+    for (const s of [-1, 1]) {
+      bench(s * 2.35, 2.2);
+      shape(s * 2.35, 0.79, 2.04, 2, 0.6, 0.12, "#ebdfcb");
+      for (let i = -1; i <= 1; i++)
+        shape(
+          s * 2.35 + i * 0.55,
+          0.79,
+          2.12,
+          0.14,
+          0.14,
+          0.04,
+          "#9e4339",
+          unit,
+          0,
+          0.78,
+        );
+    }
+    place(temple[0], temple[1], -Math.PI / 2);
+    shape(0, 2, -2, 5, 4, 4, "#ece3d4");
+    solid(0, -2, 5, 4);
+    shape(0, 1.4, 0.05, 2.5, 2.8, 0.12, "#a47246");
+    for (const s of [-1, 1])
+      shape(s * 0.53, 1.42, 0.15, 0.85, 2.2, 0.16, "#ebcc87");
+    shape(0, 3.6, 0.87, 5.5, 0.35, 2.4, cream);
+    sign("TEMPLE", 0, 3.57, 2.09, 2, 0.39, cream, brick);
+    place();
+    for (const side of [-1, 1]) {
+      shape(side * 30, 1.45, -49, 0.35, 2.9, 123, "#b77860");
+      for (let z = -20; z > -96; z -= 15) {
+        shape(side * 5.9, 2.75, z, 0.12, 5.5, 0.12, slate, pole);
+        solid(side * 5.9, z, 0.16, 0.16);
+        shape(side * 5.9, 5.47, z, 0.82, 0.19, 0.4, slate);
+        shape(side * 5.9, 5.36, z, 0.68, 0.08, 0.32, "#ffedac");
+      }
+    }
+    shape(0, 0.008, 11.5, 62, 0.012, 5, "#68676a");
+    for (let x = -29; x < 30; x += 4)
+      shape(x, 0.019, 11.5, 2, 0.01, 0.09, white);
+    place(parking[0], parking[1]);
+    solid(-3, 0, 13, 2.4);
+    shape(4, 1.3, -2, 0.7, 2.6, 0.6, "#278c80");
+    sign("EV", 4, 1.9, -1.69, 0.54, 0.38, "#278c80", white);
+    for (let j = 0; j < 12; j++) {
+      const x = j * 1.06 - 9;
+      for (const end of [-1, 1]) {
+        shape(x, 0.31, end * 0.64, 0.17, 0.57, 0.57, iron, ball);
+        shape(x, 0.31, end * 0.64, 0.18, 0.31, 0.31, "#a9a8a3", ball);
+      }
+      shape(x, 0.59, 0, 0.44, 0.44, 1.45, [brick, slate, white][j % 3], ball);
+      shape(x, 0.84, -0.27, 0.45, 0.17, 0.99, iron, ball);
+      shape(x, 0.87, 0.59, 0.37, 0.83, 0.19, slate);
+      shape(x, 1.22, 0.59, 0.82, 0.07, 0.09, iron);
+      shape(x, 1.13, 0.72, 0.31, 0.22, 0.12, white, ball);
+    }
+    place(21, 8, Math.PI / 2);
+    shape(0, 1.63, 0, 2.6, 2.68, 10, "#efad30");
+    shape(0, 2.99, 0, 2.6, 0.16, 10, cream);
+    shape(0, 2, 5.03, 2.35, 1.51, 0.1, glass);
+    for (const side of [-1, 1]) {
+      for (let j = -4; j <= 4; j++)
+        shape(side * 1.31, 2.05, j, 0.05, 1.22, 0.89, glass);
+      for (const wheel of [-3.1, 3.1])
+        shape(side * 1.26, 0.55, wheel, 0.46, 1.17, 1.17, iron, ball);
+      sign(
+        "SILVER OAK UNIVERSITY",
+        side * 1.32,
+        1.22,
+        0,
+        5,
+        0.45,
+        "#efad30",
+        iron,
+        (side * Math.PI) / 2,
+      );
+    }
+    place();
+    for (const side of [-1, 1])
+      for (let j = 0; j < 5; j++) {
+        const x = side * 9.2,
+          z = -55 - j * 3.8;
+        solid(x, z, 0.75, 0.75);
+        shape(x, 0.4, z, 1, 0.8, 1, "#b55436", pole);
+        shape(x, 1.88, z, 0.22, 2.65, 0.22, "#826548", pole);
+        for (let k = 0; k < 10; k++) {
+          const a = k * 0.628;
+          shape(
+            x + 0.58 * Math.cos(a),
+            3.1 + 0.17 * (k % 3),
+            z - 0.58 * Math.sin(a),
+            1.87,
+            0.17,
+            0.43,
+            k % 2 ? "#729648" : "#54814b",
+            leaf,
+            a,
+            0.24 * (k % 3),
+          );
+        }
+      }
   }
-  if (room && !outdoor) {
+  if (!outdoor) {
     // Tapered contact shading below furniture, generated locally.
     const base = document.createElement("canvas");
     base.width = 128;
@@ -1246,10 +1491,12 @@ export function buildCampus(room = "") {
     gradient.addColorStop(1, "#24180800");
     paint.fillStyle = gradient;
     paint.fillRect(0, 0, 128, 128);
+    const contactMap = new T.CanvasTexture(base);
+    contactMap.colorSpace = T.SRGBColorSpace;
     const shade = new T.InstancedMesh(
       new T.PlaneGeometry(),
       new T.MeshBasicMaterial({
-        map: new T.CanvasTexture(base),
+        map: contactMap,
         transparent: true,
         depthWrite: false,
       }),
@@ -1274,13 +1521,30 @@ export function buildCampus(room = "") {
   for (const { geo, m, c, detail } of batches.values()) {
     const mesh = new T.InstancedMesh(
       geo,
-      new T.MeshLambertMaterial({ flatShading: geo === leaf }),
+      geo === glazing
+        ? new T.MeshStandardMaterial({ metalness: 0.32, roughness: 0.21 })
+        : new T.MeshLambertMaterial({ flatShading: geo === leaf }),
       m.length,
     );
     m.forEach((mat, i) => {
       mesh.setMatrixAt(i, mat);
       mesh.setColorAt(i, c[i]);
     });
+    if (geo === leaf) mesh.userData.foliage = true;
+    if (geo === glazing) {
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+          vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+          float horizon = smoothstep(-.24,.28,reflected.y);
+          vec3 reflection = mix(vec3(.036,.045,.038),vec3(.34,.49,.63),horizon);
+          outgoingLight += reflection * (.12 + .38 * pow(1.0 - abs(dot(normalize(vViewPosition),normal)),3.0));
+          #include <opaque_fragment>
+        `,
+        );
+      };
+    }
     mesh.castShadow = !detail;
     mesh.receiveShadow = true;
     world.add(mesh);
@@ -1293,7 +1557,16 @@ export function buildCampus(room = "") {
         : Math.abs(x) < 6.48 && Math.abs(z) < 8.5
       : z < 12 &&
         z > -98 &&
-        Math.abs(x) < (z > 0 ? 10 : z > -14 ? 3.5 : z > -38 ? 19 : 14)) &&
+        Math.abs(x) <
+          (z > 0
+            ? 10
+            : z > -14
+              ? z < -8 && x > 0
+                ? 8
+                : 3.5
+              : z > -38
+                ? 19
+                : 14)) &&
     !solids.some(
       ([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r,
     );

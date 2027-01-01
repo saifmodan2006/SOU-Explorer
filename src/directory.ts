@@ -1,3 +1,41 @@
+import places from "../Silver-Oak-3D-Sources/places.json" with { type: "json" };
+import sources from "../Silver-Oak-3D-Sources/sources.json" with { type: "json" };
+import tourData from "../Silver-Oak-3D-Sources/tour.json" with { type: "json" };
+import layout from "../data/campus-layout.json" with { type: "json" };
+const { views } = tourData;
+export const services = places.directory.map((p) => ({
+  name: p.name,
+  category: "On campus",
+  url: sources[p.source as keyof typeof sources],
+  info: p.room
+    ? p.block + "-" + p.room
+    : "Block " +
+      p.block +
+      " · " +
+      (p.floor === 0 ? "Ground floor" : "Floor " + p.floor),
+}));
+export function viewInfo(name: string) {
+  if (name === "Library" || name === "Library 2")
+    return layout.libraryFloor == null
+      ? "The university directory and tour give different library locations. Floor unconfirmed."
+      : "Library · Floor " + layout.libraryFloor;
+  const servicesHere = services.filter((s) =>
+    name === "Block D"
+      ? s.info.startsWith("Block D")
+      : name === "Central Area/Block E" && /E[AB]/.test(s.info),
+  );
+  if (servicesHere.length)
+    return servicesHere.map((s) => s.name + " · " + s.info).join(" / ");
+  const view = views.find((v) => v.label === name);
+  return view?.hotspots.length
+    ? "Linked tour views include " +
+        view.hotspots
+          .slice(0, 3)
+          .map((h) => h.caption || views.find((v) => v.id === h.to)?.label)
+          .join(", ") +
+        "."
+    : "Open the university’s official view of " + name + ".";
+}
 export const site = "https://silveroakuni.ac.in/",
   tour = "https://virtualtour.silveroakuni.ac.in/";
 export const prospectus =
@@ -25,9 +63,13 @@ export const entries = [
       name,
       category,
       url: tour,
-      info: "Open the university’s 360° panorama for “" + name + "”.",
+      info:
+        name === "Institute of Design"
+          ? "Institute of Design · EA-301"
+          : viewInfo(name),
     })),
   ),
+  ...services.filter((s) => s.name !== "Institute of Design"),
   ...colleges.split("|").map((c) => ({
     name: c.startsWith("Aditya") ? c : "Silver Oak " + c,
     category: "Colleges",

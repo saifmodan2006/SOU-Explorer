@@ -202,7 +202,7 @@
   }
   .explorer .switch button {
     gap: 4px;
-    padding: 10px 1.6vw;
+    padding: 10px 0.85vw;
   }
   .explorer .switch svg {
     width: 15px;
@@ -332,4 +332,263 @@
 }
 .destinations button:hover {
   background: #f9f6f1;
+}
+
+.routeMap {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #dde4d2;
+  border-radius: 14px;
+  margin: 0;
+}
+.routeMap circle {
+  cursor: pointer;
+}
+.routeMap circle:hover {
+  stroke: #fff;
+  stroke-width: 1;
+}
+.destinations .routeRow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+.destinations .routeRow button {
+  float: none;
+  border: 0;
+  flex: 1;
+  font-size: 14px;
+}
+.destinations .routeRow button + button {
+  flex: none;
+  width: auto;
+  font-size: 12px;
+  color: #007367;
+}
+.placeList {
+  overflow-y: auto;
+  min-width: 0;
+  padding-right: 6px;
+  max-height: 46dvh;
+  overscroll-behavior: contain;
+}
+.mapDialog > div {
+  width: min(92vw, 765px);
+  display: grid;
+  grid-template-columns: minmax(185px, 2fr) minmax(260px, 3fr);
+  gap: 0 22px;
+  position: relative;
+}
+.mapDialog > div > :is(img, h2, p) {
+  grid-column: 1/-1;
+}
+.mapDialog > div > button:first-child {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+}
+.mapDialog h2 {
+  margin: 0;
+}
+.mapDialog p {
+  margin: 6px 0 18px;
+  font-size: 14px;
+}
+.planPanel {
+  min-height: 0;
+  overflow: hidden;
+}
+.mapDialog .placeList {
+  height: clamp(255px, 48dvh, 460px);
+  max-height: none;
+}
+.destinations .routeRow button + button {
+  background: #e6f4ed;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+.destinations .routeRow button + button:hover {
+  background: #ccebdc;
+}
+.destinations input {
+  width: 100%;
+}
+.walkBar button:first-child {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.walkBar button:hover:not(:first-child),
+.walkTools button:hover {
+  background: #f4e8e3;
+  border-radius: 12px;
+}
+.walkTools button {
+  border-radius: 12px;
+}
+.walkTools button:active {
+  transform: scale(0.94);
+}
+.walkBar button:first-child,
+.spot svg:first-child {
+  background: transparent;
+  color: var(--accent);
+}
+.walkBar button:nth-child(2) {
+  background: var(--accent);
+  color: white;
+}
+.walkBar button:nth-child(2):hover {
+  background: #741620;
+}
+@media (max-width: 650px) {
+  .mapDialog > div {
+    display: block;
+    padding: 18px;
+  }
+  .mapDialog .placeList {
+    height: 35dvh;
+  }
+  .planPanel {
+    height: clamp(130px, 25dvh, 205px);
+    margin-bottom: 12px;
+  }
+  .mapDialog p {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .mapDialog .universityLogo {
+    width: 125px;
+    margin-bottom: 12px;
+  }
+  .mapDialog h2 {
+    font-size: 23px;
+  }
+  .walkBar button:first-child {
+    width: 32px;
+    height: 36px;
+  }
+}
+
+.destinations a {
+  display: block;
+  padding: 7px;
+  color: #922137;
+}
+.guiding,
+.hop {
+  position: absolute;
+  padding: 12px 16px;
+  border-radius: 24px;
+  color: white;
+  background: #006e64;
+}
+.guiding {
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 14px;
+}
+.guiding:hover,
+.hop:hover {
+  color: white;
+  background: #07554d;
+}
+.hop {
+  display: none;
+  bottom: 112px;
+  right: 28px;
+  padding: 14px;
+  border: 2px solid white;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .hop {
+    display: flex;
+  }
+  .guiding {
+    top: auto;
+    bottom: 78px;
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .walkBar button {
+    padding: 8px;
+  }
+  .walkBar {
+    gap: 0;
+  }
+  .walkBar button svg {
+    width: 16px;
+  }
+  .help {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .routeMap {
+    float: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .destinations input {
+    width: 100%;
+  }
+  .destinations > div {
+    padding: 17px;
+  }
+  .walkBar button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 9px 6px;
+  }
+}
+
+.destinations > div > button:first-child {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f5f5f0;
+}
+.destinations > div > button:first-child svg {
+  width: 19px;
+}
+.mapDialog .planPanel {
+  background: #dde4d2;
+  border-radius: 14px;
+}
+.mapDialog .routeMap {
+  margin: auto;
+}
+.mapDialog .placeList button {
+  min-height: 42px;
+}
+.mapDialog .placeList .routeRow button + button {
+  min-height: 34px;
+}
+.mapDialog .placeList {
+  scroll-padding-top: 54px;
+}
+@media (max-width: 650px) {
+  .mapDialog .routeMap {
+    width: 100%;
+    height: 100%;
+  }
+  .mapDialog .planPanel {
+    height: clamp(115px, 23dvh, 200px);
+  }
+  .mapDialog .placeList {
+    height: 33dvh;
+  }
+}
+@media (max-width: 365px) {
+  .explorer header .switch button {
+    padding: 10px 3px;
+  }
 }

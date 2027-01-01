@@ -1,13 +1,14 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { project, type Feature, type Point } from "./geo";
-export function areaModel(features: Feature[]) {
+import { localPoint, project, type Feature, type Point } from "./geo";
+export function areaModel(features: Feature[], local = false) {
+  const convert = local ? localPoint : project;
   const group = new T.Group(),
     buildings: T.BufferGeometry[] = [];
   for (const { geometry: g, properties: p } of features) {
     if (g.type === "Polygon") {
       const pts = (g.coordinates[0] as Point[]).map((v) => {
-        const [x, y] = project(v);
+        const [x, y] = convert(v);
         return new T.Vector2(x, -y);
       });
       buildings.push(
@@ -17,7 +18,7 @@ export function areaModel(features: Feature[]) {
         }).rotateX(-Math.PI / 2),
       );
     } else {
-      const pts = (g.coordinates as Point[]).map(project);
+      const pts = (g.coordinates as Point[]).map(convert);
       pts.slice(1).forEach(([x, z], i) => {
         const [a, b] = pts[i],
           road = new T.Mesh(
@@ -26,7 +27,9 @@ export function areaModel(features: Feature[]) {
               0.1,
               Math.hypot(x - a, z - b) + 0.5,
             ),
-            new T.MeshLambertMaterial({ color: 0xffffff }),
+            new T.MeshLambertMaterial({
+              color: p.access === "private" ? 0xc3a692 : 0xffffff,
+            }),
           );
         road.userData.kind = "road";
         road.position.set((a + x) / 2, 0, (b + z) / 2);

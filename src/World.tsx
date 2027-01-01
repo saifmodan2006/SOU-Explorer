@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Plus, Minus, RotateCcw } from "lucide-react";
-import { loadArea } from "./geo";
+import { survey, conflicts } from "./geo";
 import { areaModel } from "./model";
 import { buildCampus } from "./campus";
 import { Credits } from "./Area";
@@ -21,11 +21,11 @@ export default function World({
   const pins = useRef<HTMLDivElement>(null);
   const points: [string, string, number, number, number][] = [
     ["Main Gate", "Main Gate", 0, 8, 0],
-    ["Block E", "Central Area/Block E", -19, 31, -25],
+    ["Block E", "Central Area/Block E", -19, 38, -25],
     ["Aircraft", "Aircraft courtyard", 10, 5, -21],
     ["Block B", "Block B", -18, 21, -49],
     ["Block A", "Block A", 19, 22, -63],
-    ["Block D", "Block D", 0, 18, -99],
+    ["Block D", "Block D", 0, 25, -99],
     [
       "Block C",
       "Block C - Enfield - Fronius - Food court connecting",
@@ -168,16 +168,18 @@ export default function World({
       frame = requestAnimationFrame(render);
     }
     if (!area) {
-      const { world } = buildCampus();
+      const { world } = buildCampus("", () => {
+        dirty = true;
+      });
       scene.add(world);
       renderer.shadowMap.needsUpdate = true;
       render();
       set("");
     } else
-      loadArea()
+      Promise.resolve(survey.filter((f) => !conflicts.has(f.id)))
         .then((features) => {
           if (stopped) return;
-          const group = areaModel(features);
+          const group = areaModel(features, true);
           scene.add(group);
           renderer.shadowMap.needsUpdate = true;
           const marker = new T.Mesh(
@@ -205,7 +207,7 @@ export default function World({
               hit?.object === marker || hit?.object === stem
                 ? "Silver Oak University · approximate centre"
                 : hit?.object.userData.kind === "building"
-                  ? "Overture building outline · Use and height unverified"
+                  ? "Microsoft building outline · Use and height unverified"
                   : hit?.object.userData.kind === "road"
                     ? "OpenStreetMap road"
                     : "",
@@ -297,7 +299,7 @@ export default function World({
       <div className="hint" style={{ bottom: 32 }}>
         {picked || "Drag to orbit · Right-drag or use two fingers to pan"}
       </div>
-      {area && <Credits />}
+      {area && <Credits local />}
     </>
   );
 }

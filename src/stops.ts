@@ -12,7 +12,7 @@ export const stops: Stop[] = [
   ["Central Area/Block E", "Block E", -1, -25, Math.PI / 2],
   ["Central Area/Block E", "Aircraft courtyard", 0, -21, -Math.PI / 2],
   ["Block B", "Block B", -3, -46, Math.PI / 2],
-  ["Block A", "Block A", 0, -57, -Math.PI / 2],
+  ["Block A", "Block A", 2, -63, -Math.PI / 2],
 
   [
     "Block C - Enfield - Fronius - Food court connecting",
@@ -22,7 +22,10 @@ export const stops: Stop[] = [
     Math.PI / 2,
   ],
   ["Block D", "Block D", 0, -91, 0],
-  ["Canteen", "Food court", 1, -46, -Math.PI / 2],
+  ["Canteen", "Food court", 3, -46, -Math.PI / 2],
+  ["Central Area/Block E", "Silver Oak sculpture", -3, -25, Math.PI / 2],
+  ["Temple", "Temple approach", 2, -10, -Math.PI / 2],
+  ["EV Charging & Parking", "Parking forecourt", -6, 7, Math.PI / 2],
 ].map((row) => {
   const [name, title, x, z, yaw] = row as [
     string,

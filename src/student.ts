@@ -1,6 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-export function student() {
+export function student(simple = false) {
   const root = new T.Group(),
     body = new T.Group();
   root.add(body);
@@ -17,7 +17,9 @@ export function student() {
     r = 0.05,
   ) {
     const mesh = new T.Mesh(
-      new RoundedBoxGeometry(w, h, d, 2, r),
+      simple
+        ? new T.BoxGeometry(w, h, d)
+        : new RoundedBoxGeometry(w, h, d, 1, r),
       c === "coat" ? coat : new T.MeshStandardMaterial({ color: c }),
     );
     mesh.position.set(x, y, z);

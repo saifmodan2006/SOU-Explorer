@@ -3,7 +3,7 @@
 }
 body {
   --ink: #202321;
-  --accent: #b0272c;
+  --accent: #921e25;
   --line: #dedfd9;
   background: #f9f9f5;
   color: var(--ink);
@@ -84,17 +84,40 @@ header {
   z-index: 3;
   font-size: 15px;
 }
+.universityLogo {
+  display: block;
+  width: 160px;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .brand {
-  font: 800 24px "Manrope Variable";
-  letter-spacing: -1.25px;
-  gap: 5px;
+  flex-shrink: 0;
+  border-radius: 6px;
 }
-.brand span {
-  font-weight: 540;
+.landing .brand .universityLogo {
+  width: clamp(172px, 16vw, 225px);
 }
-.brand img {
-  width: 38px;
-  margin-right: 6px;
+.explorer .brand .universityLogo {
+  width: clamp(148px, 14vw, 185px);
+}
+article > .universityLogo,
+.destinations .universityLogo {
+  margin: 0 0 20px;
+  width: 148px;
+}
+article > h2,
+.preferences h2 {
+  margin-top: 0;
+}
+.explorer .switch button[aria-pressed="true"] {
+  background: #831e24;
+  box-shadow: 0 2px 6px #581b191c;
+}
+.explorer .switch button:hover:not([aria-pressed="true"]),
+.tools button:hover {
+  background: #f6e9e5;
+  border-radius: 24px;
 }
 nav {
   gap: 3vw;
@@ -428,6 +451,26 @@ button[aria-pressed="true"] {
   height: 44px;
   border-radius: 50%;
 }
+@media (min-width: 761px) and (max-width: 1040px) {
+  .explorer header {
+    padding: 0 1.6vw;
+  }
+  .switch button {
+    padding: 10px 1.2vw;
+    gap: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tools button {
+    width: 36px;
+  }
+  .landing header nav {
+    gap: 14px;
+  }
+  .landing header nav a {
+    padding: 12px 14px;
+  }
+}
 @media (max-width: 1000px) {
   .choices small {
     font-size: 12px;
@@ -438,12 +481,7 @@ button[aria-pressed="true"] {
   .copy p {
     max-width: 35vw;
   }
-  .brand {
-    font-size: 21px;
-  }
-  .explorer .brand {
-    font-size: 0;
-  }
+
   .arr {
     display: none;
   }
@@ -458,12 +496,21 @@ button[aria-pressed="true"] {
   nav {
     display: none;
   }
+  .explorer .brand .universityLogo {
+    width: min(43vw, 154px);
+  }
+  .landing .brand .universityLogo {
+    width: min(52vw, 174px);
+  }
   .mobile {
+    background: #fffdf7;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px #3b231417;
     display: flex;
   }
-  .brand img {
-    width: 33px;
-  }
+
   main {
     flex-direction: column;
     justify-content: center;
@@ -519,11 +566,10 @@ button[aria-pressed="true"] {
     align-items: flex-start;
     padding-top: 8px;
   }
-  .explorer .brand {
-    font-size: 20px;
-    height: 43px;
-  }
+
   .switch {
+    width: min(96%, 520px);
+    justify-content: space-evenly;
     position: absolute;
     bottom: 9px;
     left: 50%;
@@ -534,6 +580,7 @@ button[aria-pressed="true"] {
     padding: 9px 2.4vw;
     font-size: 12px;
     gap: 5px;
+    flex: 1;
   }
   .hint {
     font-size: 12px;
@@ -715,5 +762,42 @@ button[aria-pressed="true"] {
     transform: scale(0.6) !important;
     width: 166.667% !important;
     height: 166.667% !important;
+  }
+}
+
+.mapLayer {
+  position: absolute;
+  left: 16px;
+  bottom: 38px;
+  background: white;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.preferences label {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.preferences select,
+.preferences input {
+  width: auto;
+  font: inherit;
+  padding: 7px;
+  accent-color: #922437;
+}
+.preferences .cta {
+  margin-top: 15px;
+  font-size: 15px;
+  padding: 12px 24px;
+}
+@media (max-width: 760px) {
+  .explorer .tools {
+    gap: 3px;
+  }
+  .explorer .tools button {
+    width: min(10vw, 38px);
   }
 }

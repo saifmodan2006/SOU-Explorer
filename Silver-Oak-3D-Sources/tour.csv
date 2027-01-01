@@ -1,0 +1,78 @@
+id,view,url,index_url,next_views
+v01,Main Drone View,https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Drone%20View,https://virtualtour.silveroakuni.ac.in/#media=1,v02
+v02,Central Area/Block E,https://virtualtour.silveroakuni.ac.in/#media-name=Central%20Area%2FBlock%20E,https://virtualtour.silveroakuni.ac.in/#media=2,v06 v67 v69 v54 v50 v29 v40 v51 v24 v30 v23 v20 v61 v46 v47
+v03,Block A,https://virtualtour.silveroakuni.ac.in/#media-name=Block%20A,https://virtualtour.silveroakuni.ac.in/#media=3,v04 v70 v05
+v04,Block C - Enfield - Fronius - Food court connecting,https://virtualtour.silveroakuni.ac.in/#media-name=Block%20C%20-%20Enfield%20-%20Fronius%20-%20Food%20court%20connecting,https://virtualtour.silveroakuni.ac.in/#media=4,v22 v18 v06 v03 v31 v33 v32
+v05,Block B,https://virtualtour.silveroakuni.ac.in/#media-name=Block%20B,https://virtualtour.silveroakuni.ac.in/#media=5,v03 v58 v17 v48
+v06,Block D,https://virtualtour.silveroakuni.ac.in/#media-name=Block%20D,https://virtualtour.silveroakuni.ac.in/#media=6,v02 v67 v04 v19 v57
+v07,Admission Cell 1,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201,https://virtualtour.silveroakuni.ac.in/#media=7,v08 v02
+v08,Admission Cell 1.2,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201.2,https://virtualtour.silveroakuni.ac.in/#media=8,v09 v07
+v09,Admission Cell 1.3,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201.3,https://virtualtour.silveroakuni.ac.in/#media=9,v08
+v10,Admission Cell 2,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202,https://virtualtour.silveroakuni.ac.in/#media=10,v11 v02
+v11,Admission Cell 2.1,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202.1,https://virtualtour.silveroakuni.ac.in/#media=11,v10 v12
+v12,Admission Cell 2.2,https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202.2,https://virtualtour.silveroakuni.ac.in/#media=12,v11
+v13,Management Offices,https://virtualtour.silveroakuni.ac.in/#media-name=Management%20Offices,https://virtualtour.silveroakuni.ac.in/#media=13,v14 v02
+v14,Management Office 1,https://virtualtour.silveroakuni.ac.in/#media-name=Management%20Office%201,https://virtualtour.silveroakuni.ac.in/#media=14,v13
+v15,Aryabhata Auditorium,https://virtualtour.silveroakuni.ac.in/#media-name=Aryabhata%20Auditorium,https://virtualtour.silveroakuni.ac.in/#media=15,v02
+v16,Conference Room,https://virtualtour.silveroakuni.ac.in/#media-name=Conference%20Room,https://virtualtour.silveroakuni.ac.in/#media=16,v12
+v17,Drone Centre of Excellence,https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20Centre%20of%20Excellence,https://virtualtour.silveroakuni.ac.in/#media=17,v52 v53 v05
+v18,Fronius Innovation & Skill Centre,https://virtualtour.silveroakuni.ac.in/#media-name=Fronius%20Innovation%20%26%20Skill%20Centre,https://virtualtour.silveroakuni.ac.in/#media=18,v04
+v19,Ignite: Incubator & Co-Working Space,https://virtualtour.silveroakuni.ac.in/#media-name=Ignite%3A%20Incubator%20%26%20Co-Working%20Space,https://virtualtour.silveroakuni.ac.in/#media=19,v62 v57 v06
+v20,Library,https://virtualtour.silveroakuni.ac.in/#media-name=Library,https://virtualtour.silveroakuni.ac.in/#media=20,v02 v21
+v21,Library 2,https://virtualtour.silveroakuni.ac.in/#media-name=Library%202,https://virtualtour.silveroakuni.ac.in/#media=21,v20
+v22,Royal Enfield,https://virtualtour.silveroakuni.ac.in/#media-name=Royal%20Enfield,https://virtualtour.silveroakuni.ac.in/#media=22,v04
+v23,Super Computer,https://virtualtour.silveroakuni.ac.in/#media-name=Super%20Computer,https://virtualtour.silveroakuni.ac.in/#media=23,v02
+v24,Smart Classroom,https://virtualtour.silveroakuni.ac.in/#media-name=Smart%20Classroom,https://virtualtour.silveroakuni.ac.in/#media=24,v02
+v25,Classroom,https://virtualtour.silveroakuni.ac.in/#media-name=Classroom,https://virtualtour.silveroakuni.ac.in/#media=25,v02
+v26,Airframe Lab (Aviation),https://virtualtour.silveroakuni.ac.in/#media-name=Airframe%20Lab%20%28Aviation%29,https://virtualtour.silveroakuni.ac.in/#media=26,v51
+v27,Jet Engine Lab (Aviation),https://virtualtour.silveroakuni.ac.in/#media-name=Jet%20Engine%20Lab%20%28Aviation%29,https://virtualtour.silveroakuni.ac.in/#media=27,v51
+v28,Mock Aircraft Classroom (Aviation),https://virtualtour.silveroakuni.ac.in/#media-name=Mock%20Aircraft%20Classroom%20%28Aviation%29,https://virtualtour.silveroakuni.ac.in/#media=28,v64
+v29,Animation Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Animation%20Lab,https://virtualtour.silveroakuni.ac.in/#media=29,v02
+v30,Computer Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Computer%20Lab,https://virtualtour.silveroakuni.ac.in/#media=30,v02
+v31,Central Instrumentation Lab (Science),https://virtualtour.silveroakuni.ac.in/#media-name=Central%20Instrumentation%20Lab%20%28Science%29,https://virtualtour.silveroakuni.ac.in/#media=31,v04
+v32,Microbiotech Lab (Science),https://virtualtour.silveroakuni.ac.in/#media-name=Microbiotech%20Lab%20%28Science%29,https://virtualtour.silveroakuni.ac.in/#media=32,v04
+v33,Plant Tissue Culture Lab (Science),https://virtualtour.silveroakuni.ac.in/#media-name=Plant%20Tissue%20Culture%20Lab%20%28Science%29,https://virtualtour.silveroakuni.ac.in/#media=33,v04
+v34,Pharmacognosy Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Pharmacognosy%20Lab,https://virtualtour.silveroakuni.ac.in/#media=34,v02
+v35,Advance Nursing Lab (Nursing),https://virtualtour.silveroakuni.ac.in/#media-name=Advance%20Nursing%20Lab%20%28Nursing%29,https://virtualtour.silveroakuni.ac.in/#media=35,v70
+v36,Foundation Studio (Design),https://virtualtour.silveroakuni.ac.in/#media-name=Foundation%20Studio%20%28Design%29,https://virtualtour.silveroakuni.ac.in/#media=36,v50
+v37,MAC Lab (Design),https://virtualtour.silveroakuni.ac.in/#media-name=MAC%20Lab%20%28Design%29,https://virtualtour.silveroakuni.ac.in/#media=37,v50
+v38,PM & GC lab (Design),https://virtualtour.silveroakuni.ac.in/#media-name=PM%20%26%20GC%20lab%20%28Design%29,https://virtualtour.silveroakuni.ac.in/#media=38,v50
+v39,Museum (Design),https://virtualtour.silveroakuni.ac.in/#media-name=Museum%20%28Design%29,https://virtualtour.silveroakuni.ac.in/#media=39,v50
+v40,Mushroom Cultivation and Research Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Mushroom%20Cultivation%20and%20Research%20Lab,https://virtualtour.silveroakuni.ac.in/#media=40,v02
+v41,Anatomy Museum (Physiotherapy),https://virtualtour.silveroakuni.ac.in/#media-name=Anatomy%20Museum%20%28Physiotherapy%29,https://virtualtour.silveroakuni.ac.in/#media=41,v70
+v42,Posture Lab (Physiotherapy),https://virtualtour.silveroakuni.ac.in/#media-name=Posture%20Lab%20%28Physiotherapy%29,https://virtualtour.silveroakuni.ac.in/#media=42,v70
+v43,Human Anatomy and Physiology Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Human%20Anatomy%20and%20Physiology%20Lab,https://virtualtour.silveroakuni.ac.in/#media=43,v02
+v44,Industrial Pharmacy Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Industrial%20Pharmacy%20Lab,https://virtualtour.silveroakuni.ac.in/#media=44,v02
+v45,Psychology Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Psychology%20Lab,https://virtualtour.silveroakuni.ac.in/#media=45,v02
+v46,Hydroponics Lab,https://virtualtour.silveroakuni.ac.in/#media-name=Hydroponics%20Lab,https://virtualtour.silveroakuni.ac.in/#media=46,v02
+v47,Derma Academy & Clinic,https://virtualtour.silveroakuni.ac.in/#media-name=Derma%20Academy%20%26%20Clinic,https://virtualtour.silveroakuni.ac.in/#media=47,v02 v49
+v48,Moot Court,https://virtualtour.silveroakuni.ac.in/#media-name=Moot%20Court,https://virtualtour.silveroakuni.ac.in/#media=48,v05
+v49,Derma clinic room inside,https://virtualtour.silveroakuni.ac.in/#media-name=Derma%20clinic%20room%20inside,https://virtualtour.silveroakuni.ac.in/#media=49,v47
+v50,Institute of Design,https://virtualtour.silveroakuni.ac.in/#media-name=Institute%20of%20Design,https://virtualtour.silveroakuni.ac.in/#media=50,v02 v36 v37 v38 v39
+v51,Aviation entrance,https://virtualtour.silveroakuni.ac.in/#media-name=Aviation%20entrance,https://virtualtour.silveroakuni.ac.in/#media=51,v26 v27 v28 v02
+v52,Drone - Assembly Area,https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20-%20Assembly%20Area,https://virtualtour.silveroakuni.ac.in/#media=52,v17
+v53,Drone Simulator Area & Offices,https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20Simulator%20Area%20%26%20Offices,https://virtualtour.silveroakuni.ac.in/#media=53,v17
+v54,E-B Foyer 1,https://virtualtour.silveroakuni.ac.in/#media-name=E-B%20Foyer%201,https://virtualtour.silveroakuni.ac.in/#media=54,v02 v55
+v55,E-B Foyer 2,https://virtualtour.silveroakuni.ac.in/#media-name=E-B%20Foyer%202,https://virtualtour.silveroakuni.ac.in/#media=55,v13 v54 v61 v65 v44 v15 v07
+v56,Anushri Wellness Centre,https://virtualtour.silveroakuni.ac.in/#media-name=Anushri%20Wellness%20Centre,https://virtualtour.silveroakuni.ac.in/#media=56,v70
+v57,E-Resource Studio,https://virtualtour.silveroakuni.ac.in/#media-name=E-Resource%20Studio,https://virtualtour.silveroakuni.ac.in/#media=57,v19
+v58,Canteen,https://virtualtour.silveroakuni.ac.in/#media-name=Canteen,https://virtualtour.silveroakuni.ac.in/#media=58,v69 v05 v63
+v59,Hostel Room (3 sharing),https://virtualtour.silveroakuni.ac.in/#media-name=Hostel%20Room%20%283%20sharing%29,https://virtualtour.silveroakuni.ac.in/#media=59,v68
+v60,Hostel Room (4 sharing),https://virtualtour.silveroakuni.ac.in/#media-name=Hostel%20Room%20%284%20sharing%29,https://virtualtour.silveroakuni.ac.in/#media=60,v68
+v61,EV Charging & Parking,https://virtualtour.silveroakuni.ac.in/#media-name=EV%20Charging%20%26%20Parking,https://virtualtour.silveroakuni.ac.in/#media=61,v55
+v62,Ignite Auditorium,https://virtualtour.silveroakuni.ac.in/#media-name=Ignite%20Auditorium,https://virtualtour.silveroakuni.ac.in/#media=62,v19 v19
+v63,Mess,https://virtualtour.silveroakuni.ac.in/#media-name=Mess,https://virtualtour.silveroakuni.ac.in/#media=63,v58
+v64,Mock Aircraft Inside (Aviation),https://virtualtour.silveroakuni.ac.in/#media-name=Mock%20Aircraft%20Inside%20%28Aviation%29,https://virtualtour.silveroakuni.ac.in/#media=64,v51 v28
+v65,OPD,https://virtualtour.silveroakuni.ac.in/#media-name=OPD,https://virtualtour.silveroakuni.ac.in/#media=65,v02 v66
+v66,OPD 2,https://virtualtour.silveroakuni.ac.in/#media-name=OPD%202,https://virtualtour.silveroakuni.ac.in/#media=66,v65
+v67,Temple,https://virtualtour.silveroakuni.ac.in/#media-name=Temple,https://virtualtour.silveroakuni.ac.in/#media=67,v06
+v68,Main Gate - Temple,https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Gate%20-%20Temple,https://virtualtour.silveroakuni.ac.in/#media=68,v69 v78 v60 v59
+v69,Centre point connecting,https://virtualtour.silveroakuni.ac.in/#media-name=Centre%20point%20connecting,https://virtualtour.silveroakuni.ac.in/#media=69,v68 v02 v58
+v70,A Block Foyer,https://virtualtour.silveroakuni.ac.in/#media-name=A%20Block%20Foyer,https://virtualtour.silveroakuni.ac.in/#media=70,v41 v35 v03 v42 v56
+v71,Basketball & Skating,https://virtualtour.silveroakuni.ac.in/#media-name=Basketball%20%26%20Skating,https://virtualtour.silveroakuni.ac.in/#media=71,v74 v76
+v72,Cricket,https://virtualtour.silveroakuni.ac.in/#media-name=Cricket,https://virtualtour.silveroakuni.ac.in/#media=72,v76 v74 v73 v75
+v73,Swimming Pool,https://virtualtour.silveroakuni.ac.in/#media-name=Swimming%20Pool,https://virtualtour.silveroakuni.ac.in/#media=73,v72 v75
+v74,Pickleball,https://virtualtour.silveroakuni.ac.in/#media-name=Pickleball,https://virtualtour.silveroakuni.ac.in/#media=74,v71 v76
+v75,Table Tennis,https://virtualtour.silveroakuni.ac.in/#media-name=Table%20Tennis,https://virtualtour.silveroakuni.ac.in/#media=75,v72
+v76,Tennis,https://virtualtour.silveroakuni.ac.in/#media-name=Tennis,https://virtualtour.silveroakuni.ac.in/#media=76,v72 v74
+v78,Main Gate,https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Gate,https://virtualtour.silveroakuni.ac.in/#media=78,v68

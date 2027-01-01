@@ -1,0 +1,1307 @@
+{
+  "source": "https://virtualtour.silveroakuni.ac.in/",
+  "note": "Panorama links only. Direct hotspots can skip distance, change floors or jump sites. IDs are 1-based and v77 is skipped because it is a video. Use the title if a link changes.",
+  "views": [
+    {
+      "id": "v01",
+      "label": "Main Drone View",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Drone%20View",
+      "tourIndex": 1,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=1",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Enter Silver Oak Campus"
+        }
+      ]
+    },
+    {
+      "id": "v02",
+      "label": "Central Area/Block E",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Central%20Area%2FBlock%20E",
+      "tourIndex": 2,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=2",
+      "hotspots": [
+        {
+          "to": "v06",
+          "caption": "Block D"
+        },
+        {
+          "to": "v67",
+          "caption": "Temple"
+        },
+        {
+          "to": "v69",
+          "caption": "Main Gate"
+        },
+        {
+          "to": "v54",
+          "caption": "E-B Block Foyer"
+        },
+        {
+          "to": "v50",
+          "caption": "Institute of Design (3rd Floor)"
+        },
+        {
+          "to": "v29",
+          "caption": "Animation Lab (2nd Floor)"
+        },
+        {
+          "to": "v40",
+          "caption": "Cordyceps Mushrooms (1st Floor)"
+        },
+        {
+          "to": "v51",
+          "caption": "Aviation (9th Floor)"
+        },
+        {
+          "to": "v24",
+          "caption": "Smart Classroom (3rd Floor)"
+        },
+        {
+          "to": "v30",
+          "caption": "Computer Lab (8th Floor)"
+        },
+        {
+          "to": "v23",
+          "caption": "Super Computer (8th Floor)"
+        },
+        {
+          "to": "v20",
+          "caption": "Library (10th Floor)"
+        },
+        {
+          "to": "v61",
+          "caption": "EV Charging & Parking"
+        },
+        {
+          "to": "v46",
+          "caption": "Hydroponic Lab"
+        },
+        {
+          "to": "v47",
+          "caption": "Derma Academy & Clinic"
+        }
+      ]
+    },
+    {
+      "id": "v03",
+      "label": "Block A",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Block%20A",
+      "tourIndex": 3,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=3",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Block C"
+        },
+        {
+          "to": "v70",
+          "caption": "Block A"
+        },
+        {
+          "to": "v05",
+          "caption": "Block B"
+        }
+      ]
+    },
+    {
+      "id": "v04",
+      "label": "Block C - Enfield - Fronius - Food court connecting",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Block%20C%20-%20Enfield%20-%20Fronius%20-%20Food%20court%20connecting",
+      "tourIndex": 4,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=4",
+      "hotspots": [
+        {
+          "to": "v22",
+          "caption": "Royal Enfield"
+        },
+        {
+          "to": "v18",
+          "caption": "FRONIUS"
+        },
+        {
+          "to": "v06",
+          "caption": "Block - D"
+        },
+        {
+          "to": "v03",
+          "caption": "Block - A"
+        },
+        {
+          "to": "v31",
+          "caption": "Central Instrumentation Lab (Science)"
+        },
+        {
+          "to": "v33",
+          "caption": "Plant Tissue Culture Lab (Science)"
+        },
+        {
+          "to": "v32",
+          "caption": "Microbiotech Lab (Science)"
+        }
+      ]
+    },
+    {
+      "id": "v05",
+      "label": "Block B",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Block%20B",
+      "tourIndex": 5,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=5",
+      "hotspots": [
+        {
+          "to": "v03",
+          "caption": "Block A"
+        },
+        {
+          "to": "v58",
+          "caption": "Canteen"
+        },
+        {
+          "to": "v17",
+          "caption": "Drone Centre of Excellence (Ground Floor)"
+        },
+        {
+          "to": "v48",
+          "caption": "Moot Court (4th Floor)"
+        }
+      ]
+    },
+    {
+      "id": "v06",
+      "label": "Block D",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Block%20D",
+      "tourIndex": 6,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=6",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Block E"
+        },
+        {
+          "to": "v67",
+          "caption": "Temple"
+        },
+        {
+          "to": "v04",
+          "caption": "Block C"
+        },
+        {
+          "to": "v19",
+          "caption": "Ignite Incubation Centre (6th Floor)"
+        },
+        {
+          "to": "v57",
+          "caption": "E-Resource Studio (6th Floor)"
+        }
+      ]
+    },
+    {
+      "id": "v07",
+      "label": "Admission Cell 1",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201",
+      "tourIndex": 7,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=7",
+      "hotspots": [
+        {
+          "to": "v08",
+          "caption": "Enter"
+        },
+        {
+          "to": "v02",
+          "caption": "Exit Block"
+        }
+      ]
+    },
+    {
+      "id": "v08",
+      "label": "Admission Cell 1.2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201.2",
+      "tourIndex": 8,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=8",
+      "hotspots": [
+        {
+          "to": "v09",
+          "caption": "Waiting Area"
+        },
+        {
+          "to": "v07",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v09",
+      "label": "Admission Cell 1.3",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%201.3",
+      "tourIndex": 9,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=9",
+      "hotspots": [
+        {
+          "to": "v08",
+          "caption": "Reception"
+        }
+      ]
+    },
+    {
+      "id": "v10",
+      "label": "Admission Cell 2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202",
+      "tourIndex": 10,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=10",
+      "hotspots": [
+        {
+          "to": "v11",
+          "caption": "Enter"
+        },
+        {
+          "to": "v02",
+          "caption": "Exit Block"
+        }
+      ]
+    },
+    {
+      "id": "v11",
+      "label": "Admission Cell 2.1",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202.1",
+      "tourIndex": 11,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=11",
+      "hotspots": [
+        {
+          "to": "v10",
+          "caption": "Exit"
+        },
+        {
+          "to": "v12",
+          "caption": "Waiting Area"
+        }
+      ]
+    },
+    {
+      "id": "v12",
+      "label": "Admission Cell 2.2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Admission%20Cell%202.2",
+      "tourIndex": 12,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=12",
+      "hotspots": [
+        {
+          "to": "v11",
+          "caption": "Reception"
+        }
+      ]
+    },
+    {
+      "id": "v13",
+      "label": "Management Offices",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Management%20Offices",
+      "tourIndex": 13,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=13",
+      "hotspots": [
+        {
+          "to": "v14",
+          "caption": "Enter"
+        },
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v14",
+      "label": "Management Office 1",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Management%20Office%201",
+      "tourIndex": 14,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=14",
+      "hotspots": [
+        {
+          "to": "v13",
+          "caption": "Reception"
+        }
+      ]
+    },
+    {
+      "id": "v15",
+      "label": "Aryabhata Auditorium",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Aryabhata%20Auditorium",
+      "tourIndex": 15,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=15",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v16",
+      "label": "Conference Room",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Conference%20Room",
+      "tourIndex": 16,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=16",
+      "hotspots": [
+        {
+          "to": "v12",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v17",
+      "label": "Drone Centre of Excellence",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20Centre%20of%20Excellence",
+      "tourIndex": 17,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=17",
+      "hotspots": [
+        {
+          "to": "v52",
+          "caption": "Assembly Area"
+        },
+        {
+          "to": "v53",
+          "caption": "Drone Simulator Area & Offices"
+        },
+        {
+          "to": "v05",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v18",
+      "label": "Fronius Innovation & Skill Centre",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Fronius%20Innovation%20%26%20Skill%20Centre",
+      "tourIndex": 18,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=18",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v19",
+      "label": "Ignite: Incubator & Co-Working Space",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Ignite%3A%20Incubator%20%26%20Co-Working%20Space",
+      "tourIndex": 19,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=19",
+      "hotspots": [
+        {
+          "to": "v62",
+          "caption": "Ignite Auditorium"
+        },
+        {
+          "to": "v57",
+          "caption": "E-Resource Studio"
+        },
+        {
+          "to": "v06",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v20",
+      "label": "Library",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Library",
+      "tourIndex": 20,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=20",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        },
+        {
+          "to": "v21",
+          "caption": "Stack Section"
+        }
+      ]
+    },
+    {
+      "id": "v21",
+      "label": "Library 2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Library%202",
+      "tourIndex": 21,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=21",
+      "hotspots": [
+        {
+          "to": "v20",
+          "caption": "Reading Section"
+        }
+      ]
+    },
+    {
+      "id": "v22",
+      "label": "Royal Enfield",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Royal%20Enfield",
+      "tourIndex": 22,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=22",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v23",
+      "label": "Super Computer",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Super%20Computer",
+      "tourIndex": 23,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=23",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v24",
+      "label": "Smart Classroom",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Smart%20Classroom",
+      "tourIndex": 24,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=24",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v25",
+      "label": "Classroom",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Classroom",
+      "tourIndex": 25,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=25",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v26",
+      "label": "Airframe Lab (Aviation)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Airframe%20Lab%20%28Aviation%29",
+      "tourIndex": 26,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=26",
+      "hotspots": [
+        {
+          "to": "v51",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v27",
+      "label": "Jet Engine Lab (Aviation)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Jet%20Engine%20Lab%20%28Aviation%29",
+      "tourIndex": 27,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=27",
+      "hotspots": [
+        {
+          "to": "v51",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v28",
+      "label": "Mock Aircraft Classroom (Aviation)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Mock%20Aircraft%20Classroom%20%28Aviation%29",
+      "tourIndex": 28,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=28",
+      "hotspots": [
+        {
+          "to": "v64",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v29",
+      "label": "Animation Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Animation%20Lab",
+      "tourIndex": 29,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=29",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v30",
+      "label": "Computer Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Computer%20Lab",
+      "tourIndex": 30,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=30",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v31",
+      "label": "Central Instrumentation Lab (Science)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Central%20Instrumentation%20Lab%20%28Science%29",
+      "tourIndex": 31,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=31",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v32",
+      "label": "Microbiotech Lab (Science)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Microbiotech%20Lab%20%28Science%29",
+      "tourIndex": 32,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=32",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v33",
+      "label": "Plant Tissue Culture Lab (Science)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Plant%20Tissue%20Culture%20Lab%20%28Science%29",
+      "tourIndex": 33,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=33",
+      "hotspots": [
+        {
+          "to": "v04",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v34",
+      "label": "Pharmacognosy Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Pharmacognosy%20Lab",
+      "tourIndex": 34,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=34",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v35",
+      "label": "Advance Nursing Lab (Nursing)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Advance%20Nursing%20Lab%20%28Nursing%29",
+      "tourIndex": 35,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=35",
+      "hotspots": [
+        {
+          "to": "v70",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v36",
+      "label": "Foundation Studio (Design)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Foundation%20Studio%20%28Design%29",
+      "tourIndex": 36,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=36",
+      "hotspots": [
+        {
+          "to": "v50",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v37",
+      "label": "MAC Lab (Design)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=MAC%20Lab%20%28Design%29",
+      "tourIndex": 37,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=37",
+      "hotspots": [
+        {
+          "to": "v50",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v38",
+      "label": "PM & GC lab (Design)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=PM%20%26%20GC%20lab%20%28Design%29",
+      "tourIndex": 38,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=38",
+      "hotspots": [
+        {
+          "to": "v50",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v39",
+      "label": "Museum (Design)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Museum%20%28Design%29",
+      "tourIndex": 39,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=39",
+      "hotspots": [
+        {
+          "to": "v50",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v40",
+      "label": "Mushroom Cultivation and Research Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Mushroom%20Cultivation%20and%20Research%20Lab",
+      "tourIndex": 40,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=40",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v41",
+      "label": "Anatomy Museum (Physiotherapy)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Anatomy%20Museum%20%28Physiotherapy%29",
+      "tourIndex": 41,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=41",
+      "hotspots": [
+        {
+          "to": "v70",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v42",
+      "label": "Posture Lab (Physiotherapy)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Posture%20Lab%20%28Physiotherapy%29",
+      "tourIndex": 42,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=42",
+      "hotspots": [
+        {
+          "to": "v70",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v43",
+      "label": "Human Anatomy and Physiology Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Human%20Anatomy%20and%20Physiology%20Lab",
+      "tourIndex": 43,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=43",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v44",
+      "label": "Industrial Pharmacy Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Industrial%20Pharmacy%20Lab",
+      "tourIndex": 44,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=44",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v45",
+      "label": "Psychology Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Psychology%20Lab",
+      "tourIndex": 45,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=45",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v46",
+      "label": "Hydroponics Lab",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Hydroponics%20Lab",
+      "tourIndex": 46,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=46",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v47",
+      "label": "Derma Academy & Clinic",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Derma%20Academy%20%26%20Clinic",
+      "tourIndex": 47,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=47",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        },
+        {
+          "to": "v49",
+          "caption": "Examination Room"
+        }
+      ]
+    },
+    {
+      "id": "v48",
+      "label": "Moot Court",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Moot%20Court",
+      "tourIndex": 48,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=48",
+      "hotspots": [
+        {
+          "to": "v05",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v49",
+      "label": "Derma clinic room inside",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Derma%20clinic%20room%20inside",
+      "tourIndex": 49,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=49",
+      "hotspots": [
+        {
+          "to": "v47",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v50",
+      "label": "Institute of Design",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Institute%20of%20Design",
+      "tourIndex": 50,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=50",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        },
+        {
+          "to": "v36",
+          "caption": "Foundation Studio"
+        },
+        {
+          "to": "v37",
+          "caption": "MAC Lab"
+        },
+        {
+          "to": "v38",
+          "caption": "PM & GC Lab"
+        },
+        {
+          "to": "v39",
+          "caption": "Museum"
+        }
+      ]
+    },
+    {
+      "id": "v51",
+      "label": "Aviation entrance",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Aviation%20entrance",
+      "tourIndex": 51,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=51",
+      "hotspots": [
+        {
+          "to": "v26",
+          "caption": "Airframe Lab"
+        },
+        {
+          "to": "v27",
+          "caption": "Jet Engine Lab"
+        },
+        {
+          "to": "v28",
+          "caption": "Mock Aircraft Classroom"
+        },
+        {
+          "to": "v02",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v52",
+      "label": "Drone - Assembly Area",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20-%20Assembly%20Area",
+      "tourIndex": 52,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=52",
+      "hotspots": [
+        {
+          "to": "v17",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v53",
+      "label": "Drone Simulator Area & Offices",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Drone%20Simulator%20Area%20%26%20Offices",
+      "tourIndex": 53,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=53",
+      "hotspots": [
+        {
+          "to": "v17",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v54",
+      "label": "E-B Foyer 1",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=E-B%20Foyer%201",
+      "tourIndex": 54,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=54",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        },
+        {
+          "to": "v55",
+          "caption": "Go forward"
+        }
+      ]
+    },
+    {
+      "id": "v55",
+      "label": "E-B Foyer 2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=E-B%20Foyer%202",
+      "tourIndex": 55,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=55",
+      "hotspots": [
+        {
+          "to": "v13",
+          "caption": "Management Offices"
+        },
+        {
+          "to": "v54",
+          "caption": "Go forward"
+        },
+        {
+          "to": "v61",
+          "caption": "EV Charging Station & Parking"
+        },
+        {
+          "to": "v65",
+          "caption": "OPD"
+        },
+        {
+          "to": "v44",
+          "caption": "Industrial Pharmacy Lab (7th Floor)"
+        },
+        {
+          "to": "v15",
+          "caption": "Aryabhatta Auditorium (5th Floor)"
+        },
+        {
+          "to": "v07",
+          "caption": "Admission Cell"
+        }
+      ]
+    },
+    {
+      "id": "v56",
+      "label": "Anushri Wellness Centre",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Anushri%20Wellness%20Centre",
+      "tourIndex": 56,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=56",
+      "hotspots": [
+        {
+          "to": "v70",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v57",
+      "label": "E-Resource Studio",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=E-Resource%20Studio",
+      "tourIndex": 57,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=57",
+      "hotspots": [
+        {
+          "to": "v19",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v58",
+      "label": "Canteen",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Canteen",
+      "tourIndex": 58,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=58",
+      "hotspots": [
+        {
+          "to": "v69",
+          "caption": "Main Gate & Block E"
+        },
+        {
+          "to": "v05",
+          "caption": "Block B"
+        },
+        {
+          "to": "v63",
+          "caption": "Mess"
+        }
+      ]
+    },
+    {
+      "id": "v59",
+      "label": "Hostel Room (3 sharing)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Hostel%20Room%20%283%20sharing%29",
+      "tourIndex": 59,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=59",
+      "hotspots": [
+        {
+          "to": "v68",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v60",
+      "label": "Hostel Room (4 sharing)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Hostel%20Room%20%284%20sharing%29",
+      "tourIndex": 60,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=60",
+      "hotspots": [
+        {
+          "to": "v68",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v61",
+      "label": "EV Charging & Parking",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=EV%20Charging%20%26%20Parking",
+      "tourIndex": 61,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=61",
+      "hotspots": [
+        {
+          "to": "v55",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v62",
+      "label": "Ignite Auditorium",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Ignite%20Auditorium",
+      "tourIndex": 62,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=62",
+      "hotspots": [
+        {
+          "to": "v19",
+          "caption": "Exit"
+        },
+        {
+          "to": "v19",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v63",
+      "label": "Mess",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Mess",
+      "tourIndex": 63,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=63",
+      "hotspots": [
+        {
+          "to": "v58",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v64",
+      "label": "Mock Aircraft Inside (Aviation)",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Mock%20Aircraft%20Inside%20%28Aviation%29",
+      "tourIndex": 64,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=64",
+      "hotspots": [
+        {
+          "to": "v51",
+          "caption": "Exit"
+        },
+        {
+          "to": "v28",
+          "caption": "Mock Aircraft Classroom"
+        }
+      ]
+    },
+    {
+      "id": "v65",
+      "label": "OPD",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=OPD",
+      "tourIndex": 65,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=65",
+      "hotspots": [
+        {
+          "to": "v02",
+          "caption": "Exit"
+        },
+        {
+          "to": "v66",
+          "caption": "Electrotherapy Section"
+        }
+      ]
+    },
+    {
+      "id": "v66",
+      "label": "OPD 2",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=OPD%202",
+      "tourIndex": 66,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=66",
+      "hotspots": [
+        {
+          "to": "v65",
+          "caption": "Exercise & Rehabilitation Zone"
+        }
+      ]
+    },
+    {
+      "id": "v67",
+      "label": "Temple",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Temple",
+      "tourIndex": 67,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=67",
+      "hotspots": [
+        {
+          "to": "v06",
+          "caption": "Exit"
+        }
+      ]
+    },
+    {
+      "id": "v68",
+      "label": "Main Gate - Temple",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Gate%20-%20Temple",
+      "tourIndex": 68,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=68",
+      "hotspots": [
+        {
+          "to": "v69",
+          "caption": "Academic Block"
+        },
+        {
+          "to": "v78",
+          "caption": "Exit"
+        },
+        {
+          "to": "v60",
+          "caption": "Hostel Room (4-Sharing)"
+        },
+        {
+          "to": "v59",
+          "caption": "Hostel Room (3-Sharing)"
+        }
+      ]
+    },
+    {
+      "id": "v69",
+      "label": "Centre point connecting",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Centre%20point%20connecting",
+      "tourIndex": 69,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=69",
+      "hotspots": [
+        {
+          "to": "v68",
+          "caption": "Entrance Gate"
+        },
+        {
+          "to": "v02",
+          "caption": "Academic Block"
+        },
+        {
+          "to": "v58",
+          "caption": "Canteen"
+        }
+      ]
+    },
+    {
+      "id": "v70",
+      "label": "A Block Foyer",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=A%20Block%20Foyer",
+      "tourIndex": 70,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=70",
+      "hotspots": [
+        {
+          "to": "v41",
+          "caption": "Anatomy Museum"
+        },
+        {
+          "to": "v35",
+          "caption": "Advance Nursing Lab"
+        },
+        {
+          "to": "v03",
+          "caption": "Exit"
+        },
+        {
+          "to": "v42",
+          "caption": "Posture Lab"
+        },
+        {
+          "to": "v56",
+          "caption": "Anushri Wellness Centre"
+        }
+      ]
+    },
+    {
+      "id": "v71",
+      "label": "Basketball & Skating",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Basketball%20%26%20Skating",
+      "tourIndex": 71,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=71",
+      "hotspots": [
+        {
+          "to": "v74",
+          "caption": "Pickleball"
+        },
+        {
+          "to": "v76",
+          "caption": "Tennis"
+        }
+      ]
+    },
+    {
+      "id": "v72",
+      "label": "Cricket",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Cricket",
+      "tourIndex": 72,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=72",
+      "hotspots": [
+        {
+          "to": "v76",
+          "caption": "Tennis"
+        },
+        {
+          "to": "v74",
+          "caption": "Pickleball"
+        },
+        {
+          "to": "v73",
+          "caption": "Swimming Pool"
+        },
+        {
+          "to": "v75",
+          "caption": "Table Tennis"
+        }
+      ]
+    },
+    {
+      "id": "v73",
+      "label": "Swimming Pool",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Swimming%20Pool",
+      "tourIndex": 73,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=73",
+      "hotspots": [
+        {
+          "to": "v72",
+          "caption": "Cricket"
+        },
+        {
+          "to": "v75",
+          "caption": "Table Tennis"
+        }
+      ]
+    },
+    {
+      "id": "v74",
+      "label": "Pickleball",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Pickleball",
+      "tourIndex": 74,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=74",
+      "hotspots": [
+        {
+          "to": "v71",
+          "caption": "Basketball & Skating"
+        },
+        {
+          "to": "v76",
+          "caption": "Tennis"
+        }
+      ]
+    },
+    {
+      "id": "v75",
+      "label": "Table Tennis",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Table%20Tennis",
+      "tourIndex": 75,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=75",
+      "hotspots": [
+        {
+          "to": "v72",
+          "caption": "Cricket"
+        }
+      ]
+    },
+    {
+      "id": "v76",
+      "label": "Tennis",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Tennis",
+      "tourIndex": 76,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=76",
+      "hotspots": [
+        {
+          "to": "v72",
+          "caption": "Cricket"
+        },
+        {
+          "to": "v74",
+          "caption": "Pickleball"
+        }
+      ]
+    },
+    {
+      "id": "v78",
+      "label": "Main Gate",
+      "url": "https://virtualtour.silveroakuni.ac.in/#media-name=Main%20Gate",
+      "tourIndex": 78,
+      "indexUrl": "https://virtualtour.silveroakuni.ac.in/#media=78",
+      "hotspots": [
+        {
+          "to": "v68",
+          "caption": "Enter Campus"
+        }
+      ]
+    }
+  ]
+}

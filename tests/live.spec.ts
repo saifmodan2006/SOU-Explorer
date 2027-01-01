@@ -6,7 +6,7 @@ test("tour still publishes every indexed scene", async ({ page }) => {
     (r) => r.url().includes("locale/en.txt") && r.ok(),
   );
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByText("360° Tour").first().click();
+  await page.getByRole("button", { name: /^360° Tour/ }).click();
   const list = (await (await labels).text())
     .split("\n")
     .filter((l) => /^(panorama|video).*label/i.test(l))

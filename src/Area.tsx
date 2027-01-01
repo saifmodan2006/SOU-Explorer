@@ -1,18 +1,34 @@
 import { useRef, useState, useEffect } from "react";
 import { Plus, Minus, RotateCcw, MapPin, Search } from "lucide-react";
-import { loadArea, project, type Feature, type Point } from "./geo";
-export function Credits() {
+import {
+  survey,
+  localPoint,
+  loadArea,
+  project,
+  type Feature,
+  type Point,
+} from "./geo";
+export function Credits({ local = false }: { local?: boolean }) {
   return (
     <div className="credit">
       <a href="https://www.openstreetmap.org/copyright" target="_blank">
         © OpenStreetMap contributors
       </a>{" "}
       ·{" "}
-      <a href="https://docs.overturemaps.org/attribution/" target="_blank">
-        Overture Maps
-      </a>{" "}
+      {local ? (
+        <a
+          href="https://github.com/microsoft/GlobalMLBuildingFootprints"
+          target="_blank"
+        >
+          Microsoft ML · CDLA 2.0
+        </a>
+      ) : (
+        <a href="https://docs.overturemaps.org/attribution/" target="_blank">
+          Overture Maps
+        </a>
+      )}{" "}
       ·{" "}
-      <a download href="/area.geojson">
+      <a download href={local ? "./roads.geojson" : "./area.geojson"}>
         ODbL data
       </a>
     </div>
@@ -25,6 +41,8 @@ export default function Area({
   details: (s: string) => void;
   directory: () => void;
 }) {
+  const [local, toggle] = useState(false);
+  const convert = local ? localPoint : project;
   const [features, set] = useState<Feature[]>([]),
     [message, msg] = useState("Loading map…"),
     [zoom, scale] = useState(1),
@@ -88,14 +106,14 @@ export default function Area({
         }}
       >
         <g transform={transform}>
-          {features.map((f) => {
+          {(local ? survey : features).map((f) => {
             let g = f.geometry;
             if (g.type === "Polygon")
               return (
                 <path
                   key={f.id}
                   d={(g.coordinates as Point[][])
-                    .map((path) => "M" + path.map(project).join("L") + "Z")
+                    .map((path) => "M" + path.map(convert).join("L") + "Z")
                     .join(" ")}
                   fillRule="evenodd"
                   fill={selected === f ? "#ef8966" : "#c9c7bc"}
@@ -105,12 +123,19 @@ export default function Area({
                   onClick={() => pick(f)}
                 />
               );
-            const d = "M" + (g.coordinates as Point[]).map(project).join("L"),
+            const d = "M" + (g.coordinates as Point[]).map(convert).join("L"),
               w = f.properties.road === "tertiary" ? 12 : 5;
             return (
               <g key={f.id} fill="none">
                 <path d={d} stroke="#d4d1c7" strokeWidth={w + 1} />
-                <path id={f.id} d={d} stroke="white" strokeWidth={w} />
+                <path
+                  id={f.id}
+                  d={d}
+                  stroke={
+                    f.properties.access === "private" ? "#c48863" : "white"
+                  }
+                  strokeWidth={w}
+                />
                 {f.properties.name && (
                   <text fontSize="5" fill="#625d55" textAnchor="middle">
                     <textPath href={"#" + f.id} startOffset="40%">
@@ -165,7 +190,18 @@ export default function Area({
           {selected.properties.dataset} · Unverified building use ×
         </button>
       )}
-      <Credits />
+      <button
+        className="mapLayer"
+        aria-label="Switch building dataset"
+        aria-pressed={local}
+        onClick={() => {
+          reset();
+          toggle(!local);
+        }}
+      >
+        {local ? "Microsoft · Tan roads are private" : "Overture"} ⇄
+      </button>
+      <Credits local={local} />
     </>
   );
 }

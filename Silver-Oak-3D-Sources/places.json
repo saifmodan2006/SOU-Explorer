@@ -1,0 +1,55 @@
+{
+  "university": "Silver Oak University, Gota Gam, Ahmedabad, Gujarat 382481, India",
+  "pin": {
+    "lat": 23.0903046,
+    "lon": 72.5346378,
+    "source": "pin",
+    "precisionNote": "Map search pin only. Not a gate or surveyed centre."
+  },
+  "sourceKeys": "sources.json",
+  "directory": [
+    {
+      "name": "IGNITE",
+      "block": "D",
+      "floor": 6,
+      "room": null,
+      "source": "ignite"
+    },
+    {
+      "name": "Health services",
+      "block": "EB",
+      "floor": 0,
+      "room": null,
+      "source": "medical"
+    },
+    {
+      "name": "Training and Placement",
+      "block": "EB",
+      "floor": 6,
+      "room": null,
+      "source": "placements"
+    },
+    {
+      "name": "Institute of Design",
+      "block": "EA",
+      "floor": null,
+      "room": "301",
+      "source": "design"
+    },
+    {
+      "name": "Institute of Business Management",
+      "block": "EA",
+      "floor": null,
+      "room": "401",
+      "source": "management"
+    },
+    {
+      "name": "Aviation",
+      "block": "EA",
+      "floor": 9,
+      "room": null,
+      "source": "aviation"
+    }
+  ],
+  "library": "Tour v02 links to a tenth-floor library view. The library page gives F and B with floors 1–3. Keep library searchable without a definitive floor or single block until checked."
+}
