@@ -1,282 +1,211 @@
 {
-  "originLonLat": [
-    72.5346378,
-    23.0903046
-  ],
-  "gateOffsetXZ": [
-    0,
-    48
-  ],
-  "units": "Metres, X east, Z south. Estimated gate offset from pin. Positions at facade centre. Yaw in quarter turns expressed in degrees.",
+  "originLonLat": [72.5346378, 23.0903046],
+  "units": "Metres from the map pin, X east, Z south. Position is the facade centre. Rotation is the facing direction in degrees: 0 south, 90 east, 180 north, -90 west.",
+  "basis": "Masses follow Microsoft footprints ms-000, ms-099, ms-110, ms-020 and ms-103 and the OpenStreetMap service road. Block names are inferred from sight lines and links in the official tour. Heights use 3.3 m per visible storey.",
+  "gate": { "position": [2, 104], "rotation": -25.8 },
   "buildings": [
-    {
-      "id": "Hostel",
-      "name": "Hostel",
-      "position": [
-        -13,
-        -1
-      ],
-      "dimensions": [
-        16,
-        12
-      ],
-      "height": 23.1,
-      "rotation": 0,
-      "floors": 7,
-      "entrance": [
-        -13,
-        2
-      ],
-      "material": "#e7dcda",
-      "collision": "footprint",
-      "style": "hostel",
-      "label": "",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=78",
-      "confidence": "low",
-      "verification": "Estimated geometry, inferred placement"
-    },
     {
       "id": "E",
       "name": "Block E",
-      "position": [
-        -14,
-        -26
-      ],
-      "dimensions": [
-        24,
-        12
-      ],
+      "position": [-7, 37.7],
+      "dimensions": [50, 24],
       "height": 36.3,
-      "rotation": 90,
       "floors": 11,
-      "entrance": [
-        -11,
-        -26
-      ],
-      "material": "#e5ddd1",
-      "collision": "footprint",
+      "rotation": 163,
       "style": "E",
       "label": "BLOCK E",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=2",
-      "confidence": "medium",
-      "verification": "Estimated geometry, inferred placement"
-    },
-    {
-      "id": "B",
-      "name": "Block B",
-      "position": [
-        -13,
-        -49
-      ],
-      "dimensions": [
-        20,
-        12
-      ],
-      "height": 19.8,
-      "rotation": 90,
-      "floors": 6,
-      "entrance": [
-        -10,
-        -49
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "B",
-      "label": "BLOCK B",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=5",
-      "confidence": "medium",
-      "verification": "Estimated geometry, inferred placement"
-    },
-    {
-      "id": "A",
-      "name": "Block A",
-      "position": [
-        15,
-        -63
-      ],
-      "dimensions": [
-        18,
-        12
-      ],
-      "height": 19.8,
-      "rotation": -90,
-      "floors": 6,
-      "entrance": [
-        12,
-        -63
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
-      "label": "BLOCK A",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=3",
-      "confidence": "medium",
-      "verification": "Estimated geometry, inferred placement"
-    },
-    {
-      "id": "C",
-      "name": "Block C",
-      "position": [
-        -13,
-        -79
-      ],
-      "dimensions": [
-        24,
-        12
-      ],
-      "height": 16.5,
-      "rotation": 90,
-      "floors": 5,
-      "entrance": [
-        -10,
-        -79
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
-      "label": "BLOCK C",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=4",
-      "confidence": "medium",
-      "verification": "Estimated geometry, inferred placement"
+      "footprint": "ms-099",
+      "confidence": "medium"
     },
     {
       "id": "D",
       "name": "Block D",
-      "position": [
-        1,
-        -99
-      ],
-      "dimensions": [
-        28,
-        12
-      ],
+      "position": [-3, -11],
+      "dimensions": [30, 26],
       "height": 23.1,
-      "rotation": 0,
       "floors": 7,
-      "entrance": [
-        1,
-        -96
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
+      "rotation": 90,
+      "style": "D",
       "label": "BLOCK D",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=6",
-      "confidence": "medium",
-      "verification": "Estimated geometry, inferred placement"
+      "footprint": "ms-000",
+      "confidence": "medium"
     },
     {
-      "id": "Canteen",
-      "name": "Canteen",
-      "position": [
-        18,
-        -45
-      ],
-      "dimensions": [
-        15,
-        12
-      ],
-      "height": 3.3,
-      "rotation": -90,
-      "floors": 1,
-      "entrance": [
-        15,
-        -45
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
-      "label": "CANTEEN",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=58",
-      "confidence": "low",
-      "verification": "Estimated geometry, inferred placement"
+      "id": "C",
+      "name": "Block C",
+      "position": [-3, -43],
+      "dimensions": [32, 24],
+      "height": 16.5,
+      "floors": 5,
+      "rotation": 90,
+      "style": "C",
+      "label": "BLOCK C",
+      "footprint": "ms-000",
+      "confidence": "medium"
     },
     {
-      "id": "Annex",
-      "name": "Annex",
-      "position": [
-        15,
-        -84
-      ],
-      "dimensions": [
-        18,
-        12
-      ],
+      "id": "A",
+      "name": "Block A",
+      "position": [-3, -71],
+      "dimensions": [22, 24],
+      "height": 19.8,
+      "floors": 6,
+      "rotation": 90,
+      "style": "A",
+      "label": "BLOCK A",
+      "footprint": "ms-000",
+      "confidence": "medium"
+    },
+    {
+      "id": "B",
+      "name": "Block B",
+      "position": [36, -60],
+      "dimensions": [34, 22],
+      "height": 19.8,
+      "floors": 6,
+      "rotation": 180,
+      "style": "B",
+      "label": "BLOCK B",
+      "footprint": "ms-110",
+      "confidence": "medium"
+    },
+    {
+      "id": "Workshops",
+      "name": "Workshop wing",
+      "position": [7, -38],
+      "dimensions": [42, 12],
       "height": 13.2,
-      "rotation": -90,
       "floors": 4,
-      "entrance": [
-        12,
-        -84
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
+      "rotation": -90,
+      "style": "plain",
       "label": "",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=1",
-      "confidence": "low",
-      "verification": "Estimated geometry, inferred placement"
+      "footprint": "ms-110",
+      "confidence": "low"
     },
     {
-      "id": "East",
-      "name": "East",
-      "position": [
-        23,
-        -25
-      ],
-      "dimensions": [
-        24,
-        12
-      ],
-      "height": 13.2,
-      "rotation": -90,
-      "floors": 4,
-      "entrance": [
-        20,
-        -25
-      ],
-      "material": "#e9dbbf",
-      "collision": "footprint",
-      "style": "normal",
+      "id": "North",
+      "name": "North plaza wing",
+      "position": [36, -15],
+      "dimensions": [34, 20],
+      "height": 16.5,
+      "floors": 5,
+      "rotation": 0,
+      "style": "plain",
       "label": "",
-      "reference": "https://virtualtour.silveroakuni.ac.in/#media=1",
-      "confidence": "low",
-      "verification": "Estimated geometry, inferred placement"
+      "footprint": "ms-110",
+      "confidence": "low"
+    },
+    {
+      "id": "Hostel",
+      "name": "Hostel",
+      "position": [-6.6, 103],
+      "dimensions": [20, 70],
+      "height": 23.1,
+      "floors": 7,
+      "rotation": 71,
+      "style": "hostel",
+      "label": "",
+      "footprint": "ms-020",
+      "confidence": "low"
     }
   ],
   "landmarks": {
-    "sculpture": [
-      -7,
-      -25
-    ],
-    "aircraft": [
-      10,
-      -24
-    ],
-    "temple": [
-      9,
-      -10
-    ],
-    "parking": [
-      -15,
-      8
-    ]
+    "sculpture": [4, 22],
+    "aircraft": [20, 6],
+    "temple": [4.5, 80],
+    "canteen": [25, -84]
   },
-  "pathSpine": [
-    7,
-    0,
-    -6,
-    -12,
-    -17,
-    -21,
-    -25,
-    -33,
-    -46,
-    -57,
-    -63,
-    -81,
-    -91,
-    -95
+  "walkable": [
+    [
+      [-17, 139],
+      [-9, 109],
+      [-3, 101.6],
+      [8, 106.5],
+      [16, 112],
+      [3, 146]
+    ],
+    [
+      [-2, 102],
+      [6, 106],
+      [37, 42],
+      [27, 41]
+    ],
+    [
+      [-3, -28],
+      [7, -28],
+      [7, -14.6],
+      [53, -14.6],
+      [58, -14],
+      [40, 30],
+      [37, 50],
+      [27, 56],
+      [17, 45],
+      [-31, 30.3],
+      [-31, 6],
+      [-3, 5]
+    ],
+    [
+      [-3, -62],
+      [7, -62],
+      [7, -26],
+      [-3, -26]
+    ],
+    [
+      [30, 40],
+      [38, 42],
+      [66, -12],
+      [82, -57],
+      [74, -62],
+      [58, -14]
+    ],
+    [
+      [-3, -92],
+      [60, -92],
+      [64, -66],
+      [82, -57],
+      [76, -52],
+      [54, -58],
+      [53, -60],
+      [-3, -60]
+    ]
   ],
-  "libraryFloor": null
+  "nodes": {
+    "out": [-4, 117],
+    "gate": [2, 104],
+    "lane1": [11, 85.4],
+    "lane2": [21, 65],
+    "junction": [32, 45],
+    "court": [12, 31.5],
+    "west": [-4, 25],
+    "plaza": [1.5, 10],
+    "jet": [12.4, 8],
+    "d": [3, -10],
+    "lane3": [2.5, -30],
+    "lane4": [2.5, -58],
+    "north": [6, -71],
+    "b": [34, -71],
+    "bend": [66, -62],
+    "east1": [73, -52],
+    "east2": [62, -14]
+  },
+  "edges": [
+    ["out", "gate"],
+    ["gate", "lane1"],
+    ["lane1", "lane2"],
+    ["lane2", "junction"],
+    ["junction", "court"],
+    ["court", "jet"],
+    ["court", "west"],
+    ["west", "plaza"],
+    ["plaza", "jet"],
+    ["plaza", "d"],
+    ["d", "lane3"],
+    ["lane3", "lane4"],
+    ["lane4", "north"],
+    ["north", "b"],
+    ["b", "bend"],
+    ["bend", "east1"],
+    ["east1", "east2"],
+    ["east2", "junction"]
+  ]
 }

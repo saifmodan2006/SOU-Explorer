@@ -1,0 +1,551 @@
+{
+  "checked": "2027-01-01",
+  "sources": {
+    "site": ["University website, About", "https://silveroakuni.ac.in/about"],
+    "ssr": [
+      "NAAC Self Study Report, 2024",
+      "https://sapiouved.silveroakuni.ac.in/Naac-next/IQAC/SSR.pdf"
+    ],
+    "tour": ["Official 360° tour", "https://virtualtour.silveroakuni.ac.in/"],
+    "board": [
+      "Floor directory board seen in the official tour",
+      "https://virtualtour.silveroakuni.ac.in/"
+    ],
+    "library": [
+      "University library page",
+      "https://silveroakuni.ac.in/library"
+    ],
+    "health": [
+      "University healthcare page",
+      "https://silveroakuni.ac.in/health-care-services"
+    ],
+    "hostel": [
+      "University hostel page",
+      "https://silveroakuni.ac.in/accomodation"
+    ],
+    "placement": [
+      "Training & Placement page",
+      "https://silveroakuni.ac.in/overview-placement"
+    ],
+    "ignite": [
+      "IGNITE contact page",
+      "https://ignite.silveroakuni.ac.in/index.php/contact"
+    ],
+    "aviation": [
+      "College of Aviation Technology contact page",
+      "https://socat.silveroakuni.ac.in/contact-us"
+    ],
+    "contact": ["University contact page", "https://silveroakuni.ac.in/contact"]
+  },
+  "facts": [
+    [
+      "Established",
+      "2019, under the Gujarat Private Universities Act, 2009",
+      "ssr"
+    ],
+    ["Accreditation", "NAAC Grade A", "site"],
+    ["Campus", "5 acres on S.G. Highway, Gota", "ssr"],
+    [
+      "Classrooms",
+      "271 classrooms, seminar halls and demonstration rooms, all ICT-enabled",
+      "ssr"
+    ],
+    [
+      "Library collection",
+      "68,000+ books, 49 periodicals, 1,714 theses, 2 lakh+ e-books via DELNET",
+      "ssr"
+    ],
+    ["Solar power", "1,000 kW plant", "site"],
+    ["Placements", "20 LPA highest and 5 LPA average package", "placement"],
+    ["Motto", "Gyanam Param Bhushanam: knowledge is the highest virtue", "ssr"],
+    ["Phone", "079-35201300", "contact"]
+  ],
+  "blocks": {
+    "A": {
+      "about": "Physiotherapy and Nursing, with the examination department upstairs.",
+      "source": "board",
+      "floors": [
+        [
+          "Ground",
+          [
+            "Dean Office",
+            "School of Physiotherapy",
+            "School of Nursing",
+            "School of Paramedical",
+            "Administration Office",
+            "Laboratories",
+            "University Store Room",
+            "Anatomy Museum"
+          ]
+        ],
+        [
+          "1",
+          [
+            "Exam Conduction Cell",
+            "Exam Conduction Room",
+            "Anushri Centre of Wellness",
+            "Classrooms",
+            "Nursing Laboratories"
+          ]
+        ],
+        ["2", ["Examination Department"]],
+        [
+          "3",
+          [
+            "Faculty Room",
+            "Scholarship Cell",
+            "Classrooms",
+            "Nursing Laboratories"
+          ]
+        ],
+        [
+          "4",
+          [
+            "Nursing HoI Office",
+            "Faculty Room",
+            "Classrooms",
+            "Physiotherapy Laboratories"
+          ]
+        ],
+        [
+          "5",
+          [
+            "Classrooms",
+            "Physiotherapy Laboratories",
+            "Boys' Room",
+            "Girls' Room",
+            "Day Creche"
+          ]
+        ]
+      ]
+    },
+    "B": {
+      "about": "Computer Application, Law, Commerce, and Humanities and Social Science. It faces the food court.",
+      "source": "tour",
+      "floors": [
+        ["Ground", ["Drone Centre of Excellence"]],
+        ["4", ["Moot Court"]]
+      ]
+    },
+    "C": {
+      "about": "Institute of Science, with Royal Enfield and Fronius centres on the same lane.",
+      "source": "board",
+      "floors": [
+        [
+          "Ground",
+          [
+            "Training & Placement Cell",
+            "Science Laboratories",
+            "Accessible Washroom"
+          ]
+        ],
+        ["1", ["Faculty Room", "Classrooms", "Science Laboratories"]],
+        [
+          "2",
+          [
+            "Science HoI Office",
+            "HoD Chemistry",
+            "HoD Biotechnology",
+            "HoD Microbiology",
+            "HoD Physics",
+            "Science Laboratories"
+          ]
+        ],
+        ["3", ["Classrooms", "Science Laboratories"]]
+      ]
+    },
+    "D": {
+      "about": "Engineering and diploma departments, with the IGNITE incubator on the top floor.",
+      "source": "board",
+      "floors": [
+        [
+          "Ground",
+          [
+            "Mechanical, Electrical and Civil Laboratories",
+            "Vigilance Office",
+            "CCTV Surveillance Room",
+            "Accessible Washroom"
+          ]
+        ],
+        ["1", ["Classrooms", "Engineering Drawing Hall"]],
+        [
+          "2",
+          [
+            "HoD Chemical Engineering",
+            "Faculty Room",
+            "Classrooms",
+            "Mechanical and Chemical Laboratories"
+          ]
+        ],
+        [
+          "3",
+          [
+            "Dean Academics",
+            "Academic Section",
+            "Ph.D. Section",
+            "Research and Development Cell",
+            "Classrooms",
+            "Engineering Drawing Hall"
+          ]
+        ],
+        ["4", ["HoD Diploma IT", "Faculty Room", "Computer Laboratories"]],
+        [
+          "5",
+          [
+            "HoD Diploma Computer",
+            "Classrooms",
+            "Physics Laboratory",
+            "Chemical Engineering Laboratory"
+          ]
+        ],
+        [
+          "6",
+          [
+            "IGNITE Incubation Centre",
+            "E-Resource Studio",
+            "Co-working Space",
+            "Conference Room",
+            "Chanakya Auditorium",
+            "AI-ML Laboratory",
+            "Project Laboratory"
+          ]
+        ]
+      ]
+    },
+    "E": {
+      "about": "The main building, signed as E-A and E-B. Admissions, management offices, aviation, design, computing and the library are here.",
+      "source": "tour",
+      "floors": [
+        [
+          "Ground",
+          [
+            "E-B Foyer and lifts",
+            "Admission Cell",
+            "MG Mokashi OPD",
+            "Parking and EV charging"
+          ]
+        ],
+        ["1", ["Mushroom Research Lab"]],
+        ["2", ["Animation Lab"]],
+        ["3", ["Institute of Design (EA-301)", "Smart Classroom"]],
+        ["4", ["Institute of Business Management (EA-401)"]],
+        ["5", ["Aryabhatta Auditorium (E-B)"]],
+        ["7", ["Industrial Pharmacy Lab (E-B)"]],
+        ["8", ["Computer Lab", "Param Shavak Supercomputer"]],
+        ["9", ["College of Aviation Technology (E-A)"]],
+        ["10", ["Library"]]
+      ]
+    }
+  },
+  "spaces": {
+    "Library": [
+      "E",
+      "10",
+      "Reading area with computer zones and group study space. Open Monday to Saturday, 7 am to 5 pm. Undergraduates borrow 2 books and postgraduates 4, for 14 days each. The tour places it on floor 10 of Block E, while the library page lists Blocks F and B, floors 1 to 3, so check at reception.",
+      "library"
+    ],
+    "Library 2": [
+      "E",
+      "10",
+      "The stack section, next to the reading area. The collection passes 68,000 books, 49 periodicals and 1,714 theses.",
+      "ssr"
+    ],
+    "Super Computer": [
+      "E",
+      "8",
+      "Param Shavak: a 40-core CPU, two NVIDIA GPUs, 96 GB of RAM and 16 TB of storage for high-performance computing projects.",
+      "tour"
+    ],
+    "Computer Lab": [
+      "E",
+      "8",
+      "Rows of networked workstations around a central aisle with a whiteboard at the front.",
+      "tour"
+    ],
+    "Animation Lab": [
+      "E",
+      "2",
+      "Graphics workstations for design, video editing, VFX and 3D architectural visualisation.",
+      "tour"
+    ],
+    "Smart Classroom": [
+      "E",
+      "3",
+      "Tiered, wood-panelled classroom with a presentation desk, ceiling panels and air conditioning.",
+      "tour"
+    ],
+    "Classroom": [
+      "E",
+      "",
+      "One of 271 ICT-enabled teaching rooms on campus.",
+      "ssr"
+    ],
+    "Mushroom Cultivation and Research Lab": [
+      "E",
+      "1",
+      "Grows cordyceps and other mushrooms on organic substrates and studies yield, strains and disease resistance.",
+      "tour"
+    ],
+    "Hydroponics Lab": [
+      "E",
+      "",
+      "Racks of plants grown in nutrient solution without soil.",
+      "tour"
+    ],
+    "Aviation entrance": [
+      "E",
+      "9",
+      "Reception for the College of Aviation Technology, with a front desk made from an engine cowling.",
+      "aviation"
+    ],
+    "Jet Engine Lab (Aviation)": [
+      "E",
+      "9",
+      "Real turbine engines on stands for hands-on maintenance training.",
+      "tour"
+    ],
+    "Airframe Lab (Aviation)": [
+      "E",
+      "9",
+      "Airframe structures, rigging and piston engines for maintenance students.",
+      "tour"
+    ],
+    "Mock Aircraft Classroom (Aviation)": [
+      "E",
+      "9",
+      "An Airbus A320 cabin mock-up used for cabin-crew practice.",
+      "tour"
+    ],
+    "Mock Aircraft Inside (Aviation)": [
+      "E",
+      "9",
+      "Airbus A320 mock aircraft. The college also has a grooming room and a check-in counter.",
+      "tour"
+    ],
+    "Aryabhata Auditorium": [
+      "E",
+      "5",
+      "The university's largest hall, with three big screens behind the stage. It hosts conferences and events such as Agile Ahmedabad.",
+      "tour"
+    ],
+    "Industrial Pharmacy Lab": [
+      "E",
+      "7",
+      "Practical laboratory for pharmacy formulation work.",
+      "tour"
+    ],
+    "Pharmacognosy Lab": [
+      "E",
+      "",
+      "Studies medicinal plants from field collection to testing, using Soxhlet extraction, TLC and a UV chamber.",
+      "tour"
+    ],
+    "Institute of Design": [
+      "E",
+      "3",
+      "Design reception, listed at EA-301. Studios, the Mac lab and the museum open off it.",
+      "tour"
+    ],
+    "Foundation Studio (Design)": [
+      "E",
+      "3",
+      "Drawing and making studio for first-year design students.",
+      "tour"
+    ],
+    "MAC Lab (Design)": [
+      "E",
+      "3",
+      "Apple workstations for digital design.",
+      "tour"
+    ],
+    "PM & GC lab (Design)": [
+      "E",
+      "3",
+      "Pattern making and garment construction: draping, drafting and sewing.",
+      "tour"
+    ],
+    "Museum (Design)": ["E", "3", "Display of student design work.", "tour"],
+    "Admission Cell 1": [
+      "E",
+      "Ground",
+      "Admissions reception, reached through the E-B foyer.",
+      "tour"
+    ],
+    "OPD": [
+      "E",
+      "Ground",
+      "MG Mokashi OPD. General OPD runs 10 am to 5 pm. Physiotherapy runs 9:30 am to 12:30 pm and 1:30 to 4:30 pm. Consultation is free. Phone 9512111394.",
+      "health"
+    ],
+    "OPD 2": [
+      "E",
+      "Ground",
+      "Treatment area of the free OPD, where students assist under supervision.",
+      "health"
+    ],
+    "EV Charging & Parking": [
+      "E",
+      "Ground",
+      "Free charging for students' electric vehicles, connected to the E-B foyer.",
+      "tour"
+    ],
+    "E-B Foyer 1": [
+      "E",
+      "Ground",
+      "Red illustrated walls for each college lead from the plaza to the lifts.",
+      "tour"
+    ],
+    "E-B Foyer 2": [
+      "E",
+      "Ground",
+      "Lift lobby for the OPD, admissions, auditorium and pharmacy floors.",
+      "tour"
+    ],
+    "Derma Academy & Clinic": [
+      "E",
+      "",
+      "Cosmetology training academy with a working clinic.",
+      "tour"
+    ],
+    "Psychology Lab": [
+      "E",
+      "",
+      "Experiments and psychometric tests on attention, perception, intelligence and memory.",
+      "tour"
+    ],
+    "Drone Centre of Excellence": [
+      "B",
+      "Ground",
+      "Builds the Khet Viman agricultural drone in sprayer and spreader versions. DGCA-approved for small-class remote pilot training.",
+      "tour"
+    ],
+    "Drone - Assembly Area": [
+      "B",
+      "Ground",
+      "Where the Khet Viman drones are assembled and tested.",
+      "tour"
+    ],
+    "Drone Simulator Area & Offices": [
+      "B",
+      "Ground",
+      "Flight simulators for trainee remote pilots.",
+      "tour"
+    ],
+    "Moot Court": ["B", "4", "Practice courtroom for the law college.", "tour"],
+    "Royal Enfield": [
+      "C",
+      "Ground",
+      "Centre of Excellence set up in July 2019. Runs 5-day courses and 15-day to 3-month internships. Students overhaul 350 cc and 650 cc engines, with 80% practical work.",
+      "tour"
+    ],
+    "Fronius Innovation & Skill Centre": [
+      "C",
+      "Ground",
+      "Welding school run with Fronius International, with live and simulated welding bays.",
+      "tour"
+    ],
+    "Central Instrumentation Lab (Science)": [
+      "C",
+      "",
+      "Shared research instruments including high-resolution microscopes and spectrometers.",
+      "tour"
+    ],
+    "Microbiotech Lab (Science)": [
+      "C",
+      "",
+      "Equipped with a UV transilluminator, autoclave, spectrophotometer, BOD incubator, sonicator and shaker.",
+      "tour"
+    ],
+    "Plant Tissue Culture Lab (Science)": [
+      "C",
+      "",
+      "Sterile laminar-flow benches and autoclaves for micropropagation.",
+      "tour"
+    ],
+    "Anatomy Museum (Physiotherapy)": [
+      "A",
+      "Ground",
+      "Human anatomical specimens, skeletons, models and charts.",
+      "board"
+    ],
+    "Posture Lab (Physiotherapy)": [
+      "A",
+      "",
+      "Posture and gait analysis with GaitOn software.",
+      "tour"
+    ],
+    "Advance Nursing Lab (Nursing)": [
+      "A",
+      "",
+      "Simulation models and medical equipment for clinical skills practice.",
+      "tour"
+    ],
+    "Anushri Wellness Centre": [
+      "A",
+      "1",
+      "Counselling, mindfulness, and music and art therapy, plus the HOPE Booth.",
+      "board"
+    ],
+    "A Block Foyer": [
+      "A",
+      "Ground",
+      "Entrance hall with a blue health-science mural and a shrine on a lawn.",
+      "tour"
+    ],
+    "Ignite: Incubator & Co-Working Space": [
+      "D",
+      "6",
+      "Start-up incubator with mentors, co-working space and prototyping labs.",
+      "ignite"
+    ],
+    "Ignite Auditorium": [
+      "D",
+      "6",
+      "Presentation hall used by the incubator.",
+      "tour"
+    ],
+    "E-Resource Studio": [
+      "D",
+      "6",
+      "Green-screen studio where faculty record video lectures.",
+      "tour"
+    ],
+    "Hostel Room (3 sharing)": [
+      "Hostel",
+      "",
+      "AC room, Rs 12,500 per month from May 2025, electricity extra. Paid six-monthly. Includes meals, Wi-Fi, housekeeping and a 24-hour warden.",
+      "hostel"
+    ],
+    "Hostel Room (4 sharing)": [
+      "Hostel",
+      "",
+      "AC room, Rs 11,500 per month from May 2025, electricity extra. A 5-sharing room costs Rs 10,000. Paid six-monthly.",
+      "hostel"
+    ],
+    "Mess": ["Canteen", "Ground", "Dining hall beside the food court.", "tour"],
+    "Canteen": [
+      "Canteen",
+      "Ground",
+      "Open-air food court with many stalls under a stretched canopy, facing Block B.",
+      "tour"
+    ],
+    "Temple": [
+      "Temple",
+      "Ground",
+      "Marble shrine to Ambe Mata, Mahalakshmi and Ganesh, beside the entrance lane.",
+      "tour"
+    ],
+    "Aircraft courtyard": [
+      "E",
+      "Ground",
+      "A Learjet used for practical training. The tour calls it a 25D in working condition and the NAAC report calls it a Learjet 24.",
+      "tour"
+    ],
+    "Swimming Pool": [
+      "Sports",
+      "",
+      "Lap pool with marked lanes at the sports facility. Its location is not shown on the campus tour.",
+      "tour"
+    ]
+  }
+}

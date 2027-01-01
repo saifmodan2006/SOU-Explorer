@@ -6,6 +6,7 @@ import { survey, conflicts } from "./geo";
 import { areaModel } from "./model";
 import { buildCampus } from "./campus";
 import { Credits } from "./Area";
+import { outdoorSky, grade, softwareGL, sunDirection } from "./sky";
 export default function World({
   fallback,
   visit,
@@ -20,20 +21,20 @@ export default function World({
   const [area, switchArea] = useState(false);
   const pins = useRef<HTMLDivElement>(null);
   const points: [string, string, number, number, number][] = [
-    ["Main Gate", "Main Gate", 0, 8, 0],
-    ["Block E", "Central Area/Block E", -19, 38, -25],
-    ["Aircraft", "Aircraft courtyard", 10, 5, -21],
-    ["Block B", "Block B", -18, 21, -49],
-    ["Block A", "Block A", 19, 22, -63],
-    ["Block D", "Block D", 0, 25, -99],
+    ["Main Gate", "Main Gate", 2, 9, 104],
+    ["Block E", "Central Area/Block E", -7, 40, 46],
+    ["Aircraft", "Aircraft courtyard", 20, 6, 6],
+    ["Block B", "Block B", 36, 24, -50],
+    ["Block A", "Block A", -14, 25, -71],
+    ["Block D", "Block D", -15, 28, -11],
     [
       "Block C",
       "Block C - Enfield - Fronius - Food court connecting",
-      -17,
-      18,
-      -79,
+      -14,
+      21,
+      -43,
     ],
-    ["Canteen", "Canteen", 19, 6, -45],
+    ["Food court", "Canteen", 25, 7, -87],
   ];
   const label = useRef<HTMLButtonElement>(null);
   const [status, set] = useState("Loading building footprints…"),
@@ -42,7 +43,7 @@ export default function World({
     const el = canvas.current!;
     let renderer: T.WebGLRenderer;
     try {
-      const context = el.getContext("webgl2", { antialias: true });
+      const context = el.getContext("webgl2", { antialias: !softwareGL() });
       if (!context) throw Error();
       renderer = new T.WebGLRenderer({ canvas: el, context });
     } catch {
@@ -52,8 +53,17 @@ export default function World({
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(42, 1, 0.8, 1800),
       control = new OrbitControls(camera, el);
-    scene.background = new T.Color("#f3f2ea");
-    renderer.shadowMap.enabled = true;
+    grade(renderer);
+    scene.background = new T.Color(area ? "#f3f2ea" : "#b9cfdf");
+    if (!area) {
+      scene.fog = new T.Fog("#c3d3df", 260, 900);
+      outdoorSky(scene, () => {
+        dirty = true;
+      });
+      scene.environmentIntensity = 0.95;
+      scene.add(new T.HemisphereLight(0xe3ebf5, 0xd8bd94, 0.95));
+    }
+    renderer.shadowMap.enabled = !softwareGL();
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     const sun = new T.DirectionalLight(0xfff5e2, 2.1);
@@ -68,14 +78,19 @@ export default function World({
     });
     sun.shadow.mapSize.set(1536, 1536);
     sun.shadow.normalBias = 0.16;
-    if (!area)
+    if (!area) {
+      sun.position.copy(sunDirection).multiplyScalar(300);
+      sun.intensity = 3.4;
+      sun.shadow.mapSize.setScalar(softwareGL() ? 1024 : 4096);
       Object.assign(sun.shadow.camera, {
-        left: -95,
-        right: 95,
-        top: 110,
-        bottom: -110,
+        left: -150,
+        right: 150,
+        top: 150,
+        bottom: -150,
       });
-    scene.add(sun, new T.HemisphereLight(0xf2f8ff, 0xe5d4b9, 1.75));
+    }
+    scene.add(sun);
+    if (area) scene.add(new T.HemisphereLight(0xf2f8ff, 0xe5d4b9, 2.6));
     let stopped = false,
       frame = 0,
       dirty = true;
@@ -85,7 +100,10 @@ export default function World({
       renderer.setPixelRatio(
         Math.min(
           devicePixelRatio,
-          Math.sqrt(2200000 / (el.clientWidth * el.clientHeight)),
+          Math.sqrt(
+            (softwareGL() ? 400000 : 2200000) /
+              (el.clientWidth * el.clientHeight),
+          ),
           1.65,
         ),
       );
@@ -113,8 +131,8 @@ export default function World({
           control.target.set(0, 0, 0);
         } else {
           const k = camera.aspect < 1 ? 1.26 : 1;
-          camera.position.set(85 * k, 95 * k, -46 + 87 * k);
-          control.target.set(0, 5, -46);
+          camera.position.set(20 + 112 * k, 92 * k, 8 - 108 * k);
+          control.target.set(10, 4, 8);
         }
         pick("");
       }

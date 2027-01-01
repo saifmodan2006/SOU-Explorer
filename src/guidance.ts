@@ -17,20 +17,30 @@ export function route(from: Point, to: Point, pass: Pass) {
   }
   if (clear(from, to))
     return { points: [from, to], length: distance(from, to) };
-  // Approach the central path through visible waypoints. Add a local grid only
+  // Join the mapped path network through visible nodes. Add a local grid only
   // if the player has moved behind an obstacle and cannot see the path.
-  const path = layout.pathSpine.map((z) => ({ x: 0, z }));
+  const names = Object.keys(layout.nodes) as (keyof typeof layout.nodes)[];
+  const path = names.map((n) => ({
+    x: layout.nodes[n][0],
+    z: layout.nodes[n][1],
+  }));
   const nodes = [from, ...path, to];
   const goal = nodes.length - 1;
   const edges: number[][] = nodes.map(() => []);
+  const link = (i: number, j: number) => {
+    edges[i].push(j);
+    edges[j].push(i);
+  };
   function connect(i: number, j: number) {
-    if (clear(nodes[i], nodes[j])) {
-      edges[i].push(j);
-      edges[j].push(i);
-    }
+    if (distance(nodes[i], nodes[j]) < 42 && clear(nodes[i], nodes[j]))
+      link(i, j);
   }
+  for (const [a, b] of layout.edges)
+    link(
+      names.indexOf(a as (typeof names)[number]) + 1,
+      names.indexOf(b as (typeof names)[number]) + 1,
+    );
   for (let i = 1; i <= path.length; i++) {
-    if (i > 1) connect(i - 1, i);
     connect(0, i);
     connect(i, goal);
   }
@@ -88,7 +98,7 @@ export function guidance(pass: Pass) {
   const markers = new T.InstancedMesh(
     new T.CircleGeometry(0.135, 10).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: 0x0baaa1 }),
-    180,
+    400,
   );
   markers.frustumCulled = false;
   markers.count = 0;
@@ -118,7 +128,7 @@ export function guidance(pass: Pass) {
       const a = segments[i - 1],
         b = segments[i],
         length = distance(a, b);
-      while (offset < length && markers.count < 180) {
+      while (offset < length && markers.count < 400) {
         markers.setMatrixAt(
           markers.count++,
           matrix.makeTranslation(

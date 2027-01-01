@@ -1,3 +1,6 @@
+Surface textures and sky from Poly Haven (https://polyhaven.com) · CC0 1.0
+
+
 @fontsource-variable/dm-sans 6.0.2 · OFL-1.1
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 

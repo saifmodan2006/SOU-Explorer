@@ -1,7 +1,8 @@
 import places from "../Silver-Oak-3D-Sources/places.json" with { type: "json" };
 import sources from "../Silver-Oak-3D-Sources/sources.json" with { type: "json" };
 import tourData from "../Silver-Oak-3D-Sources/tour.json" with { type: "json" };
-import layout from "../data/campus-layout.json" with { type: "json" };
+import university from "../data/university.json" with { type: "json" };
+export { university };
 const { views } = tourData;
 export const services = places.directory.map((p) => ({
   name: p.name,
@@ -14,18 +15,28 @@ export const services = places.directory.map((p) => ({
       " · " +
       (p.floor === 0 ? "Ground floor" : "Floor " + p.floor),
 }));
-export function viewInfo(name: string) {
-  if (name === "Library" || name === "Library 2")
-    return layout.libraryFloor == null
-      ? "The university directory and tour give different library locations. Floor unconfirmed."
-      : "Library · Floor " + layout.libraryFloor;
-  const servicesHere = services.filter((s) =>
-    name === "Block D"
-      ? s.info.startsWith("Block D")
-      : name === "Central Area/Block E" && /E[AB]/.test(s.info),
+type Space = [block: string, floor: string, text: string, source: string];
+const spaces = university.spaces as unknown as Record<string, Space>;
+export const spacesIn = (block: string, floor: string) =>
+  Object.keys(spaces).filter(
+    (n) =>
+      spaces[n][0] === block &&
+      spaces[n][1] === floor &&
+      n !== "Aircraft courtyard",
   );
-  if (servicesHere.length)
-    return servicesHere.map((s) => s.name + " · " + s.info).join(" / ");
+export const place = ([block, floor]: Space) =>
+  [
+    block.length === 1 ? "Block " + block : block,
+    floor && (floor === "Ground" ? "ground floor" : "floor " + floor),
+  ]
+    .filter(Boolean)
+    .join(", ");
+export function viewInfo(name: string, title = "") {
+  const space = spaces[title] ?? spaces[name];
+  if (space) return place(space) + ". " + space[2];
+  const block = /Block ([A-E])/.exec(title || name)?.[1];
+  if (block)
+    return university.blocks[block as keyof typeof university.blocks].about;
   const view = views.find((v) => v.label === name);
   return view?.hotspots.length
     ? "Linked tour views include " +
@@ -63,12 +74,15 @@ export const entries = [
       name,
       category,
       url: tour,
-      info:
-        name === "Institute of Design"
-          ? "Institute of Design · EA-301"
-          : viewInfo(name),
+      info: viewInfo(name),
     })),
   ),
+  ...university.facts.map(([name, info, source]) => ({
+    name,
+    category: "At a glance",
+    info: info + ".",
+    url: university.sources[source as keyof typeof university.sources][1],
+  })),
   ...services.filter((s) => s.name !== "Institute of Design"),
   ...colleges.split("|").map((c) => ({
     name: c.startsWith("Aditya") ? c : "Silver Oak " + c,

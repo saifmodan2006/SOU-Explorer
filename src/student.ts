@@ -1,87 +1,181 @@
 import * as T from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-export function student(simple = false) {
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
+// Figure built from lathed and capsule forms at adult proportions, 1.72 m tall.
+// It faces -Z. Variant 0 is the visitor, others vary hair, skin and clothes.
+export function student(variant = 0) {
   const root = new T.Group(),
     body = new T.Group();
   root.add(body);
-  const coat = new T.MeshStandardMaterial({ color: "#bd2a30" });
-  function piece(
-    parent: T.Group,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    c: string,
-    r = 0.05,
+  const pick = (list: string[]) => list[variant % list.length];
+  const cloth = (color: string) =>
+    new T.MeshStandardMaterial({ color, roughness: 0.9 });
+  const coat = cloth("#8f2530"),
+    skin = new T.MeshStandardMaterial({
+      color: pick(["#a8714e", "#8f5b3d", "#b98058", "#9c6747"]),
+      roughness: 0.58,
+    }),
+    hair = new T.MeshStandardMaterial({ color: "#15110f", roughness: 0.5 }),
+    jeans = cloth(pick(["#2c3a52", "#22262d", "#4a5d78", "#3b3a3c"])),
+    bag = cloth(pick(["#20262f", "#39424a", "#5b2b2f"])),
+    shoe = new T.MeshStandardMaterial({
+      color: pick(["#dcdad4", "#26272a", "#e8e6e0"]),
+      roughness: 0.6,
+    });
+  const long = variant % 3 === 2;
+  function add(
+    parent: T.Object3D,
+    material: T.Material,
+    ...parts: T.BufferGeometry[]
   ) {
     const mesh = new T.Mesh(
-      simple
-        ? new T.BoxGeometry(w, h, d)
-        : new RoundedBoxGeometry(w, h, d, 1, r),
-      c === "coat" ? coat : new T.MeshStandardMaterial({ color: c }),
+      parts.length > 1
+        ? mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)))
+        : parts[0],
+      material,
     );
-    mesh.position.set(x, y, z);
     mesh.castShadow = true;
     parent.add(mesh);
     return mesh;
   }
-  const skin = "#ac6746",
-    hair = "#241f22",
-    jeans = "#263349",
-    bag = "#253447";
-  piece(body, 0, 1.173, 0, 0.52, 0.648, 0.33, "coat", 0.115);
-  piece(body, 0, 0.91, 0, 0.51, 0.09, 0.34, "#971e24");
-  piece(body, 0, 1.488, 0, 0.22, 0.15, 0.2, skin);
-  piece(body, 0, 1.701, 0, 0.397, 0.419, 0.38, skin, 0.133);
-  piece(body, 0, 1.839, 0.03, 0.436, 0.221, 0.421, hair, 0.093);
-  piece(body, 0, 1.756, 0.131, 0.41, 0.194, 0.19, hair, 0.07);
-  piece(body, -0.04, 1.902, -0.089, 0.43, 0.146, 0.27, hair, 0.085).rotation.z =
-    0.16;
-  piece(body, 0, 1.467, 0.11, 0.51, 0.18, 0.34, "coat", 0.084);
-  piece(body, 0, 1.211, 0.239, 0.45, 0.547, 0.234, bag, 0.094);
-  piece(body, 0, 1.087, 0.349, 0.37, 0.207, 0.102, "#465873", 0.04);
-  piece(body, 0, 1.297, 0.362, 0.134, 0.071, 0.014, "#dbab69");
+  const ball = (
+    x: number,
+    y: number,
+    z: number,
+    rx: number,
+    ry: number,
+    rz: number,
+  ) => new T.SphereGeometry(1, 18, 14).scale(rx, ry, rz).translate(x, y, z);
+  const lathe = (points: number[][], depth: number) =>
+    new T.LatheGeometry(
+      points.map(([r, y]) => new T.Vector2(r, y)),
+      22,
+    ).scale(1, 1, depth);
+  const rod = (top: number, bottom: number, length: number) =>
+    new T.CapsuleGeometry(1, 1, 5, 12)
+      .translate(0, 0, 0)
+      .scale(1, length / 3, 1)
+      .applyMatrix4(new T.Matrix4())
+      .translate(0, -length / 2, 0)
+      .scale((top + bottom) / 2, 1, (top + bottom) / 2);
+  // Torso, hips and neck
+  add(
+    body,
+    coat,
+    lathe(
+      [
+        [0.001, 0.9],
+        [0.165, 0.9],
+        [0.168, 0.98],
+        [0.155, 1.1],
+        [0.172, 1.25],
+        [0.19, 1.36],
+        [0.165, 1.43],
+        [0.09, 1.475],
+        [0.06, 1.49],
+      ],
+      0.64,
+    ),
+  );
+  add(
+    body,
+    jeans,
+    lathe(
+      [
+        [0.001, 0.82],
+        [0.13, 0.83],
+        [0.163, 0.9],
+        [0.16, 0.97],
+      ],
+      0.68,
+    ),
+  );
+  add(
+    body,
+    skin,
+    new T.CylinderGeometry(0.052, 0.06, 0.12, 12).translate(0, 1.5, 0.005),
+    ball(0, 1.625, -0.005, 0.077, 0.108, 0.092),
+    ball(0, 1.572, -0.03, 0.052, 0.045, 0.055),
+    ball(0, 1.617, -0.098, 0.013, 0.021, 0.017),
+    ball(-0.078, 1.62, 0.008, 0.012, 0.026, 0.018),
+    ball(0.078, 1.62, 0.008, 0.012, 0.026, 0.018),
+  );
+  add(
+    body,
+    hair,
+    ball(0, 1.665, 0.018, 0.087, 0.088, 0.098),
+    ball(0, 1.71, -0.048, 0.07, 0.03, 0.048),
+    ...(long ? [ball(0, 1.52, 0.08, 0.075, 0.17, 0.035)] : []),
+    ball(-0.032, 1.655, -0.091, 0.017, 0.004, 0.006),
+    ball(0.032, 1.655, -0.091, 0.017, 0.004, 0.006),
+  );
+  add(
+    body,
+    new T.MeshStandardMaterial({ color: "#1a1412", roughness: 0.2 }),
+    ball(-0.031, 1.635, -0.09, 0.01, 0.007, 0.006),
+    ball(0.031, 1.635, -0.09, 0.01, 0.007, 0.006),
+  );
+  // Backpack with straps
+  if (variant % 4 !== 3)
+    add(
+      body,
+      bag,
+      ball(0, 1.24, 0.185, 0.135, 0.205, 0.082),
+      ball(0, 1.15, 0.245, 0.095, 0.085, 0.04),
+      ...[-1, 1].map((s) =>
+        new T.TorusGeometry(0.15, 0.017, 6, 16, Math.PI * 1.2)
+          .scale(0.75, 1.15, 1)
+          .rotateY(Math.PI / 2)
+          .translate(s * 0.108, 1.28, 0.02),
+      ),
+    );
   const arms: T.Group[] = [],
+    elbows: T.Group[] = [],
     legs: T.Group[] = [],
     knees: T.Group[] = [];
   for (const s of [-1, 1]) {
-    piece(body, s * 0.097, 1.714, -0.188, 0.035, 0.048, 0.02, hair);
-    piece(body, s * 0.204, 1.682, 0.004, 0.043, 0.088, 0.06, skin);
-    piece(body, s * 0.186, 1.288, -0.137, 0.066, 0.439, 0.089, bag);
     const arm = new T.Group();
+    arm.position.set(s * 0.198, 1.385, 0);
+    arm.rotation.z = s * 0.09;
     body.add(arm);
     arms.push(arm);
-    arm.position.set(s * 0.301, 1.38, 0);
-    arm.rotation.z = s * 0.105;
-    piece(arm, 0, -0.246, 0, 0.166, 0.617, 0.207, "coat", 0.079);
-    piece(arm, 0, -0.599, -0.018, 0.13, 0.166, 0.145, skin);
+    add(
+      arm,
+      coat,
+      ball(0, -0.01, 0, 0.056, 0.06, 0.058),
+      rod(0.05, 0.044, 0.3),
+    );
+    const elbow = new T.Group();
+    elbow.position.y = -0.28;
+    arm.add(elbow);
+    elbows.push(elbow);
+    add(elbow, variant % 2 ? skin : coat, rod(0.041, 0.034, 0.25));
+    add(elbow, skin, ball(0, -0.285, -0.008, 0.026, 0.055, 0.037));
     const leg = new T.Group();
-    legs.push(leg);
+    leg.position.set(s * 0.083, 0.88, 0);
     root.add(leg);
-    leg.position.set(s * 0.128, 0.897, 0);
-    piece(leg, 0, -0.194, 0, 0.223, 0.456, 0.259, jeans, 0.065);
+    legs.push(leg);
+    add(leg, jeans, rod(0.083, 0.07, 0.46));
     const knee = new T.Group();
+    knee.position.y = -0.43;
     leg.add(knee);
     knees.push(knee);
-    knee.position.y = -0.39;
-    piece(knee, 0, -0.181, 0, 0.186, 0.398, 0.206, jeans);
-    piece(knee, 0, -0.398, -0.046, 0.207, 0.153, 0.348, "#f3ede2");
-    piece(knee, 0, -0.469, -0.046, 0.22, 0.065, 0.361, "#fffdf3");
-    piece(knee, 0, -0.38, 0.082, 0.212, 0.06, 0.097, bag);
+    add(knee, jeans, rod(0.064, 0.052, 0.41));
+    add(knee, shoe, ball(0, -0.408, -0.05, 0.046, 0.04, 0.125));
   }
-  let phase = 0;
+  let phase = variant;
   function animate(dt: number, speed: number) {
-    phase += dt * speed * 2.65;
-    const stride = Math.min(1, speed * 0.28);
-    body.position.y = Math.sin(phase * 2) * 0.027 * stride;
+    phase += dt * speed * 3.1;
+    const stride = Math.min(1, speed * 0.42);
+    body.position.y = Math.abs(Math.cos(phase)) * 0.022 * stride;
+    body.rotation.y = Math.sin(phase) * 0.05 * stride;
     for (let i = 0; i < 2; i++) {
-      const swing = Math.sin(phase + i * Math.PI) * stride;
-      legs[i].rotation.x = 0.65 * swing;
+      const swing = Math.sin(phase + i * Math.PI);
+      legs[i].rotation.x = 0.46 * swing * stride;
       knees[i].rotation.x =
-        -Math.max(0, Math.cos(phase + i * Math.PI)) * 0.75 * stride;
-      arms[i].rotation.x = -0.52 * swing;
+        -(0.08 + Math.max(0, Math.cos(phase + i * Math.PI)) * 0.85) * stride;
+      arms[i].rotation.x = -0.4 * swing * stride;
+      elbows[i].rotation.x = 0.14 + 0.25 * stride;
     }
   }
   return { root, animate, coat };

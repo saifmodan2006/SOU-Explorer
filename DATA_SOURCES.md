@@ -37,3 +37,23 @@ The [reels](https://silveroakuni.ac.in/reels) and ten linked video samples suppl
 The six published location records use [IGNITE](https://ignite.silveroakuni.ac.in/index.php/contact), [health](https://silveroakuni.ac.in/health-care-services), [placements](https://silveroakuni.ac.in/overview-placement), [design](https://soid.silveroakuni.ac.in/contact-us), [business](https://soibm.silveroakuni.ac.in/contact-us) and [aviation](https://socat.silveroakuni.ac.in/contact-us). EA and EB remain labels. Geometry and floor counts are estimates. The [library page](https://silveroakuni.ac.in/library) and tour differ, so libraryFloor defaults to null.
 
 The supplied local layer has 114 Microsoft candidates and 15 OpenStreetMap line features, including private roads. Its projection already uses metres. ms-000, ms-043, ms-057, ms-059, ms-068, ms-099 and ms-110 are marked for review and omitted from the 3D context.
+
+## Floor guides and facts, checked 2027-01-01
+
+[data/university.json](data/university.json) stores paraphrased facts with a source key for each entry.
+
+|Source|Used for|
+|---|---|
+|[Official tour](https://virtualtour.silveroakuni.ac.in/)|Floor directory boards for Blocks A, C and D, floor numbers in scene captions, appearance|
+|[NAAC Self Study Report](https://sapiouved.silveroakuni.ac.in/Naac-next/IQAC/SSR.pdf)|Campus area, classrooms, library and facility figures|
+|[About](https://silveroakuni.ac.in/about), [library](https://silveroakuni.ac.in/library), [healthcare](https://silveroakuni.ac.in/health-care-services), [hostel](https://silveroakuni.ac.in/accomodation), [placement](https://silveroakuni.ac.in/overview-placement), [contact](https://silveroakuni.ac.in/contact)|Services and accreditation|
+|[IGNITE](https://ignite.silveroakuni.ac.in/index.php/contact), [Aviation](https://socat.silveroakuni.ac.in/contact-us)|Room numbers|
+
+The sources conflict on these points:
+
+- **Library:** the tour caption places it on floor 10 of Block E. The library page lists Blocks F and B, floors 1 to 3.
+- **Aircraft:** the tour calls it a Learjet 25D. The NAAC report says Learjet 24.
+- **Training and placement:** the website gives EB-6. The Block C board lists it on the ground floor.
+- **Founding:** the NAAC report gives 2019. Wording on the website cites a 2009 Act.
+
+Block positions were matched to Microsoft footprints ms-000, ms-020, ms-099, ms-103 and ms-110 using tour sightlines and links. No published campus plan confirms the match.

@@ -12,17 +12,22 @@ Vite builds a static React and TypeScript application. There is no backend and n
 
 ## Routing and context
 
-src/guidance.ts connects the player and destination to visible nodes along the central walking path. Edges are tested at 12.5 cm intervals against the same solids as the player. A half-metre grid searches for a connector from behind obstacles. Dijkstra selects the lowest distance and the renderer animates a single batch of teal trail markers. The 152 tour links have no routing role.
+src/guidance.ts connects the player and destination to visible nodes of the route graph in data/campus-layout.json. Edges are tested at 12.5 cm intervals against the same solids as the player. Dijkstra selects the lowest distance and the renderer animates a single batch of teal trail markers. The 152 tour links have no routing role.
 
-The supplied Microsoft layer is preserved in the 2D selector. The 3D map drops seven road conflicts and the walk scene further excludes outlines overlapping the model buffer. These regional meshes have no collision or campus ownership assignments. The gate-relative model uses custom Three.js instancing and substepped movement from the original application.
+The supplied Microsoft layer is preserved in the 2D selector. The 3D map drops seven road conflicts and the walk scene further excludes outlines overlapping the model buffer. These regional meshes have no collision or campus ownership assignments. The campus model uses custom Three.js instancing and substepped movement from the original application.
 
 ## Walkable experience
 
-The campus model and regional footprint model are separate. The former uses a local scene coordinate system with the gate at the origin, increasing distance along negative Z and an estimated translation from the map pin in data/campus-layout.json. Do not convert its coordinates to GPS.
+The campus model uses metres from the map pin, the same origin as the regional footprints. Positions follow those footprints, but block identities and heights are estimates.
 
 - src/stops.ts defines the public scene keys and game viewpoints. Thirteen stops include three different perspectives on the Block E courtyard. The 67 additional choices are separate room or facility studies. Every key must match src/directory.ts.
-- src/campus.ts builds original procedural geometry. Repeated forms are batched by geometry and spatial band using InstancedMesh. A seeded sequence keeps the landscaping consistent. Text signs and paving are original canvas textures. Only the selected space is built. The footprint extrusion and guide labels live in src/model.ts and src/World.tsx.
-- src/Walk.tsx owns camera, joystick, keyboard, adaptive resolution, shadow refresh, mesh detail visibility, simulated movement and teardown. The name of the nearest illustrative stop determines the official-view link. Position checks use axis-aligned boxes, a player radius and substeps to limit tunneling. The camera shortens its distance near obstacles. Jump height uses constant gravity. Collisions remain horizontal, so stairs and doorways are decorative.
-- src/student.ts builds a jointed low-poly character with animated shoulders, knees and hips. No character assets are downloaded.
+- src/campus.ts holds the geometry kit, room interiors and collision. Repeated forms are batched with InstancedMesh. Outdoor collision uses walkable polygons and rotated rectangles in a 6 m grid. Only the selected space is built.
+- src/grounds.ts builds the outdoor campus: blocks, gate, lane, plaza, aircraft, sculpture, food court and neighbours.
+- src/materials.ts loads the photo textures, maps them at world scale and divides them by their mean colour so each instance keeps its own tint. Its night uniform lights the windows.
+- src/nature.ts builds trees, palms and potted plants from alpha-masked leaves that sway in the vertex shader.
+- src/sky.ts sets the HDR sky, sun direction, tone mapping and the software-renderer check. CPU-rendered PCs get no shadows or antialiasing and fewer pixels.
+- data/university.json and src/directory.ts supply facts, floor guides and room descriptions. Each entry names its source.
+- src/Walk.tsx owns camera, joystick, keyboard, adaptive resolution, shadow refresh, mesh detail visibility, simulated movement and teardown. The name of the nearest illustrative stop determines the official-view link. Position checks use a player radius and substeps to limit tunneling. The camera shortens its distance near obstacles. Jump height uses constant gravity. Collisions remain horizontal, so stairs and doorways are decorative.
+- src/student.ts builds a jointed character with animated shoulders, knees and hips. No character assets are downloaded.
 - src/walk.css styles the in-game controls and title scene. Changes to exterior geometry must also update the local schematic and spawn tests.
 
