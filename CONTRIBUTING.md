@@ -9,3 +9,8 @@ For geometry follow DATA_PIPELINE.md. Supply identifiers, dates, licence evidenc
 For original or authorised assets record the creator, licence, permission scope and attribution in ASSET_LICENSES.md. Verify keyboard focus, reduced motion, map fallback and performance. Run npm run build and npm test before submitting.
 
 Add walkable spaces in src/stops.ts and corresponding geometry in src/campus.ts. Record the reference views in DATA_SOURCES.md. Mark symbolic dimensions and keep room studies separate from geographic data. Check the start position, camera clearance, collision and comparison link.
+
+## Funding dashboards for the maintainer
+
+- [Buy Me a Coffee Studio](https://studio.buymeacoffee.com/dashboard)
+- [Buy Me a Chai dashboard](https://www.buymeachai.in/dashboard)

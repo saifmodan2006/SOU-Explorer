@@ -460,9 +460,17 @@ function App() {
               <Info size={15} />
               Unofficial 3D campus simulation. Approximate layout.
             </span>
-            <button onClick={() => open("About")}>
-              Sources & credits <ArrowUpRight size={15} />
-            </button>
+            <div className="footer-links">
+              <External url="https://buymeacoffee.com/devbysaif">
+                Buy Me a Coffee
+              </External>
+              <External url="https://www.buymeachai.in/saifmodan000">
+                Buy Me a Chai
+              </External>
+              <button onClick={() => open("About")}>
+                Sources & credits <ArrowUpRight size={15} />
+              </button>
+            </div>
           </footer>
         </>
       ) : mode === 1 || mode === 3 ? null : (

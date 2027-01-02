@@ -8,6 +8,10 @@ Independent student project for Silver Oak University, Gota, Ahmedabad. No unive
 
 The [Codex skills directory](.agents/skills/) contains 159 Three.js, Blender and animation skills with their original licenses and source revisions.
 
+## Support the project
+
+Support Saif Modan, the creator of SOU-Explorer, through [Buy Me a Coffee](https://buymeacoffee.com/devbysaif) or [Buy Me a Chai](https://www.buymeachai.in/saifmodan000).
+
 ## Run locally
 
 Use Node 24 and npm from the project root.

@@ -160,8 +160,16 @@
 }
 .landing footer {
   color: #e3e6e0;
+  gap: 12px;
 }
-.landing footer button:hover {
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
+}
+.landing footer button:hover,
+.landing footer a:hover {
   color: #f3cf8f;
 }
 @media (max-height: 800px) and (min-width: 761px) {
