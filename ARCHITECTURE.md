@@ -20,14 +20,17 @@ The supplied Microsoft layer is preserved in the 2D selector. The 3D map drops s
 
 The campus model uses metres from the map pin, the same origin as the regional footprints. Positions follow those footprints, but block identities and heights are estimates.
 
-- src/stops.ts defines the public scene keys and game viewpoints. Thirteen stops include three different perspectives on the Block E courtyard. The 67 additional choices are separate room or facility studies. Every key must match src/directory.ts.
+- src/stops.ts defines the public scene keys and game viewpoints. Eighteen stops include three different perspectives on the Block E courtyard. The 67 additional choices are separate room or facility studies. Every key must match src/directory.ts.
 - src/campus.ts holds the geometry kit, room interiors and collision. Repeated forms are batched with InstancedMesh. Outdoor collision uses walkable polygons and rotated rectangles in a 6 m grid. Only the selected space is built.
+- src/terrain.ts gives the ground height everywhere: the dip at the junction, the slope to the plaza and the steps by Block D. Geometry, planting, people, the camera and the route trail all read it.
+- src/interiors.ts defines the finish, lighting, windows, posters and occupancy for each kind of room.
+- src/CampusPlan.tsx draws the labelled plan used by the mini-map, the locations map and the 2D map.
 - src/grounds.ts builds the outdoor campus: blocks, gate, lane, plaza, aircraft, sculpture, food court and neighbours.
 - src/materials.ts loads the photo textures, maps them at world scale and divides them by their mean colour so each instance keeps its own tint. Its night uniform lights the windows.
 - src/nature.ts builds trees, palms and potted plants from alpha-masked leaves that sway in the vertex shader.
 - src/sky.ts sets the HDR sky, sun direction, tone mapping and the software-renderer check. CPU-rendered PCs get no shadows or antialiasing and fewer pixels.
 - data/university.json and src/directory.ts supply facts, floor guides and room descriptions. Each entry names its source.
-- src/Walk.tsx owns camera, joystick, keyboard, adaptive resolution, shadow refresh, mesh detail visibility, simulated movement and teardown. The name of the nearest illustrative stop determines the official-view link. Position checks use a player radius and substeps to limit tunneling. The camera shortens its distance near obstacles. Jump height uses constant gravity. Collisions remain horizontal, so stairs and doorways are decorative.
-- src/student.ts builds a jointed character with animated shoulders, knees and hips. No character assets are downloaded.
-- src/walk.css styles the in-game controls and title scene. Changes to exterior geometry must also update the local schematic and spawn tests.
+- src/Walk.tsx owns camera, joystick, keyboard, adaptive resolution, shadow refresh, mesh detail visibility, simulated movement and teardown. The name of the nearest illustrative stop determines the official-view link. Position checks use a player radius and substeps to limit tunneling. The camera shortens its distance near obstacles. Jump height uses constant gravity. Collisions remain horizontal. Ground height comes from src/terrain.ts. The exit door in a room leads outside. Other stairs and doorways are decorative.
+- src/student.ts builds twelve people from one jointed body. Walkers are animated. Seated and standing people are baked into one mesh each. No character assets are downloaded.
+- src/walk.css styles the in-game controls and src/landing.css the landing page. Changes to exterior geometry must also update the local schematic and spawn tests.
 

@@ -14,14 +14,24 @@ import {
   Navigation,
   ArrowUp,
   Plane,
+  PersonStanding,
   Info,
 } from "lucide-react";
 import { stops, rooms, blockAt } from "./stops";
 import { buildCampus } from "./campus";
 import { student } from "./student";
+import { themeOf } from "./interiors";
 import "./walk.css";
 import { guidance } from "./guidance";
-import { viewInfo, services, university, spacesIn } from "./directory";
+import {
+  viewInfo,
+  services,
+  university,
+  spacesIn,
+  groupOf,
+  groups,
+  whereIs,
+} from "./directory";
 import {
   outdoorSky,
   indoorLight,
@@ -29,6 +39,7 @@ import {
   softwareGL,
   sunDirection,
 } from "./sky";
+import { CampusPlan } from "./CampusPlan";
 import layout from "../data/campus-layout.json" with { type: "json" };
 type Props = {
   quality: string;
@@ -40,6 +51,18 @@ type Props = {
   visit: (name: string) => void;
   fallback: () => void;
 };
+// The camera switch, in the order the C key steps through it.
+const views = ["Third person", "First person", "Aerial"];
+// Landing flyover: camera position, then the point it looks at.
+const flight = [
+  [40, 23, -14, 17, 7, 30],
+  [47, 13, 12, 14, 6, 28],
+  [45, 7, 47, 16, 5, 26],
+  [27, 6, 37, 2, 8, 12],
+  [14, 15, 26, -6, 7, 2],
+  [-12, 27, 10, 14, 4, 20],
+  [6, 34, -18, 18, 5, 26],
+];
 const colors = ["#7f2a33", "#216b91", "#f4ae33", "#24574a", "#503a76"];
 export default function Walk({
   quality,
@@ -54,9 +77,10 @@ export default function Walk({
   const el = useRef<HTMLCanvasElement>(null),
     stick = useRef<HTMLDivElement>(null),
     dot = useRef<HTMLElement>(null);
-  const [filter, search] = useState("");
+  const [filter, search] = useState(""),
+    [group, choose] = useState("All");
   const [index, setIndex] = useState(0),
-    [mode, cameraMode] = useState(1),
+    [mode, cameraMode] = useState(0),
     [destination, guide] = useState(-1),
     [info, inspect] = useState(false),
     [menu, show] = useState(false),
@@ -116,11 +140,12 @@ export default function Walk({
       details,
       night,
       time: wind,
+      ground,
     } = buildCampus(room, () => {
       dirty = true;
     });
     const actor = student();
-    const path = guidance(pass);
+    const path = guidance(pass, ground);
     scene.add(world, actor.root, path.markers);
     // Students stroll along the mapped paths.
     const shirts = [
@@ -151,12 +176,23 @@ export default function Walk({
     let time = 0,
       lastDraw = 0,
       vertical = 0,
+      air = 0,
+      base = 0,
+      zoom = 3.9,
+      reach = 3.9,
       previousMode = 0,
       transition = 1;
+    const [airway, sights] = [0, 3].map(
+      (k) =>
+        new T.CatmullRomCurve3(
+          flight.map((f) => new T.Vector3(f[k], f[k + 1], f[k + 2])),
+          true,
+        ),
+    );
     const prior = new T.Vector3(),
       orientation = new T.Quaternion();
     hop.current = () => {
-      if (pos.y === 0 && !state.current.paused && state.current.mode !== 2)
+      if (air === 0 && !state.current.paused && state.current.mode !== 2)
         vertical = 4.7;
     };
     const lamps: T.PointLight[] = [];
@@ -225,7 +261,7 @@ export default function Walk({
       scene.environmentIntensity = 0.55;
       scene.add(new T.HemisphereLight(0xffffff, 0xd8d2c8, 0.9));
       for (const z of [-5, 3]) {
-        const light = new T.PointLight(0xfff6e8, 16, 11, 1.5);
+        const light = new T.PointLight(themeOf(room).glow, 17, 12, 1.5);
         light.position.set(0, 3.5, z);
         scene.add(light);
       }
@@ -268,6 +304,8 @@ export default function Walk({
     const reset = (i: number) => {
       const point = stops[i];
       pos.set(room ? 0 : point.x, 0, room ? (inside ? 3.9 : 6.5) : point.z);
+      air = 0;
+      pos.y = base = ground(pos.x, pos.z);
       yaw = room ? 0 : point.yaw;
       pitch = !room && point.title === "Silver Oak sculpture" ? -0.18 : 0.045;
       actor.root.rotation.y = yaw;
@@ -358,7 +396,7 @@ export default function Walk({
         hop.current();
       }
       if (e.code === "KeyR") {
-        cameraMode(1);
+        cameraMode((m) => m % 2);
         reset(room ? position.current : 0);
       }
       if (e.code === "KeyM") {
@@ -390,6 +428,11 @@ export default function Walk({
       pitch = T.MathUtils.clamp(pitch + (e.clientY - py) * 0.004, -1.14, 1);
       px = e.clientX;
       py = e.clientY;
+      dirty = true;
+    };
+    canvas.onwheel = (e) => {
+      if (state.current.preview || state.current.paused) return;
+      zoom = T.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0012), 1.9, 8);
       dirty = true;
     };
     canvas.onlostpointercapture = () => {
@@ -479,11 +522,24 @@ export default function Walk({
           dirty = true;
         }
       }
-      if (!paused && !preview && (vertical !== 0 || pos.y > 0)) {
-        pos.y = Math.max(0, pos.y + vertical * dt - 5.5 * dt * dt);
-        vertical = pos.y === 0 ? 0 : vertical - 11 * dt;
+      if (!paused && !preview && (vertical !== 0 || air > 0)) {
+        air = Math.max(0, air + vertical * dt - 5.5 * dt * dt);
+        vertical = air === 0 ? 0 : vertical - 11 * dt;
         dirty = true;
       }
+      // Walking through the exit door leads back outside.
+      if (inside && pos.z > 7.95 && Math.abs(pos.x) < 1 && velZ > 0.4) {
+        velZ = 0;
+        enter("");
+        return;
+      }
+      // Follow the slope. Steps are eased so the view does not jolt.
+      const floor = ground(pos.x, pos.z);
+      if (Math.abs(floor - base) > 0.002) {
+        base += (floor - base) * (1 - Math.exp(-dt * 16));
+        dirty = true;
+      } else base = floor;
+      pos.y = base + air;
       if (!dirty && transition === 1) {
         if (
           paused ||
@@ -538,6 +594,10 @@ export default function Walk({
             0,
             npc.a[1] + uz * span * t + ux * npc.shift,
           );
+          npc.root.position.y = ground(
+            npc.root.position.x,
+            npc.root.position.z,
+          );
           npc.root.rotation.y = back
             ? Math.atan2(ux, uz)
             : Math.atan2(-ux, -uz);
@@ -553,23 +613,32 @@ export default function Walk({
       actor.coat.color.set(colors[look]);
       actor.root.visible = !first || preview;
       const target = new T.Vector3(pos.x, 1.55 + pos.y, pos.z);
+      canvas.dataset.ground = base.toFixed(2);
       if (preview) {
-        // Slow drift across the plaza toward Block E and the sculpture.
+        // Slow flight up the slope, around the plaza and over the roofs.
         actor.root.visible = false;
-        const portrait = camera.aspect < 1;
-        camera.fov = portrait ? 66 : 54;
-        const t = reduced ? 0 : (1 - Math.cos(time * 0.07)) * 0.5;
-        camera.position.set(9.5 - t * 7, 1.9 + t * 3.2, 2 - t * 7);
-        camera.lookAt(portrait ? 2 : 13 - t * 3, 8.6, 34);
+        camera.fov = camera.aspect < 1 ? 68 : 50;
+        const t = reduced ? 0 : (time / 75) % 1;
+        airway.getPoint(t, camera.position);
+        camera.lookAt(sights.getPoint(t));
       } else if (drone) {
         camera.fov = 54;
         actor.root.visible = true;
-        const altitude = 62 + pitch * 10;
+        const altitude = 62 + base + pitch * 10;
         camera.position.set(pos.x + sin * 42, altitude, pos.z + cos * 42);
         camera.lookAt(target);
       } else {
         camera.fov = first ? 66 : camera.aspect < 0.7 ? 76 : 61;
-        const radius = first ? 0 : 4.35;
+        const radius = first ? 0 : inside ? Math.min(zoom, 3.2) : zoom;
+        // Over the right shoulder, so the figure never hides what is ahead.
+        if (!first) {
+          const side = Math.min(0.8, zoom * 0.2);
+          if (pass(pos.x + cos * side * 1.6, pos.z - sin * side * 1.6, 0.1)) {
+            target.x += cos * side;
+            target.z -= sin * side;
+          }
+          target.y += 0.12;
+        }
         const dir = new T.Vector3(
           sin * Math.cos(pitch),
           Math.sin(pitch),
@@ -579,18 +648,26 @@ export default function Walk({
         for (let i = 0.15; i < radius; i += 0.13) {
           if (
             (room
-              ? !pass(pos.x + dir.x * i, pos.z + dir.z * i, 0.1)
-              : blocked(pos.x + dir.x * i, pos.z + dir.z * i, 0.1)) ||
-            1.55 + dir.y * i < 0.32 ||
-            (inside && 1.55 + dir.y * i > 3.45)
+              ? !pass(target.x + dir.x * i, target.z + dir.z * i, 0.1)
+              : blocked(target.x + dir.x * i, target.z + dir.z * i, 0.1)) ||
+            target.y + dir.y * i <
+              ground(target.x + dir.x * i, target.z + dir.z * i) + 0.3 ||
+            (inside && target.y + dir.y * i > 3.45)
           ) {
             length = i - 0.14;
             break;
           }
         }
-        camera.position.copy(target).addScaledVector(dir, length);
+        // Pull in at once when something is in the way, then ease back out.
+        reach =
+          length < reach
+            ? length
+            : reach + (length - reach) * (1 - Math.exp(-dt * 5));
+        if (length - reach > 0.01) dirty = true;
+        else reach = length;
+        camera.position.copy(target).addScaledVector(dir, reach);
         camera.rotation.set(-pitch, yaw, 0, "YXZ");
-        actor.root.visible = !first && length > 0.74;
+        actor.root.visible = !first && reach > 0.9;
       }
       if (transition < 1) {
         transition = Math.min(1, transition + dt * 2.6);
@@ -599,10 +676,14 @@ export default function Walk({
         camera.quaternion.slerp(orientation, blend);
       }
       camera.updateProjectionMatrix();
-      shadow.position.set(pos.x, room && !inside ? 0.096 : 0.019, pos.z);
+      shadow.position.set(
+        pos.x,
+        base + (room && !inside ? 0.096 : 0.06),
+        pos.z,
+      );
       shadow.visible = actor.root.visible;
-      const fx = preview ? 4 : pos.x,
-        fz = preview ? 16 : pos.z;
+      const fx = preview ? 14 : pos.x,
+        fz = preview ? 18 : pos.z;
       if (!inside && Math.hypot(fx - shadowAt.x, fz - shadowAt.y) > 9) {
         shadowAt.set(fx, fz);
         sun.target.position.set(fx, 0, fz);
@@ -617,8 +698,8 @@ export default function Walk({
         m.visible = m.boundingSphere!.center.distanceTo(camera.position) < 75;
       });
       renderer.render(scene, camera);
-      canvas.dataset.camera = ["Third person", "First person", "Aerial"][mode];
-      canvas.dataset.height = pos.y.toFixed(2);
+      canvas.dataset.camera = views[mode];
+      canvas.dataset.height = air.toFixed(2);
       if (pin.current) {
         pin.current.setAttribute("cx", String(pos.x));
         pin.current.setAttribute("cy", String(pos.z));
@@ -657,6 +738,7 @@ export default function Walk({
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.onpointerdown = null;
       canvas.onpointermove = null;
+      canvas.onwheel = null;
       canvas.onlostpointercapture = null;
       sun.shadow.dispose();
       scene.traverse((o) => {
@@ -686,7 +768,7 @@ export default function Walk({
   useEffect(() => () => history.replaceState(null, "", location.pathname), []);
   function travel(i: number) {
     guide(-1);
-    cameraMode((m) => (m === 2 ? 1 : m));
+    cameraMode((m) => m % 2);
     position.current = i;
     setIndex(i);
     if (room) enter("");
@@ -709,77 +791,29 @@ export default function Walk({
   function step(name: string) {
     inspect(false);
     guide(-1);
-    cameraMode(1);
+    cameraMode((m) => m % 2);
     enter(name);
   }
   const match = (name: string) =>
     name.toLowerCase().includes(filter.trim().toLowerCase());
+  const stopListed = (s: (typeof stops)[number]) =>
+    match(s.title + " " + s.name) &&
+    (group === "All" || blockAt[s.title] === group || s.title.includes(group));
   function plan(large = false) {
     return (
       <svg
         className={large ? "routeMap" : ""}
-        viewBox="-74 -114 168 266"
+        viewBox={large ? "-66 -108 162 274" : "-74 -114 168 266"}
         width="110"
         height="174"
         aria-label="Campus plan"
       >
-        {layout.walkable.map((ring, i) => (
-          <polygon key={i} points={ring.join(" ")} fill="#fff" />
-        ))}
-        {layout.buildings.map((b) => (
-          <g key={b.id} transform={"translate(" + b.position.join(" ") + ")"}>
-            <rect
-              transform={"rotate(" + -b.rotation + ")"}
-              x={-b.dimensions[0] / 2}
-              y={-b.dimensions[1]}
-              width={b.dimensions[0]}
-              height={b.dimensions[1]}
-              rx="1"
-              fill={b.label ? "#717f69" : "#a9b29c"}
-            />
-            {(b.label || b.id === "Hostel") && (
-              <text
-                textAnchor="middle"
-                fontSize={b.label ? 11 : 7}
-                fontWeight="700"
-                fill="white"
-                x={
-                  (-b.dimensions[1] / 2) *
-                  Math.sin((b.rotation * Math.PI) / 180)
-                }
-                y={
-                  3 -
-                  (b.dimensions[1] / 2) * Math.cos((b.rotation * Math.PI) / 180)
-                }
-              >
-                {b.id}
-              </text>
-            )}
-          </g>
-        ))}
-        <rect x="3" y="-92" width="44" height="15" rx="2" fill="#c9a566" />
-        <text
-          x="25"
-          y="-82"
-          textAnchor="middle"
-          fontSize="7"
-          fontWeight="700"
-          fill="#4b3512"
-        >
-          FOOD COURT
-        </text>
-        <rect x="14.2" y="-2" width="11.6" height="16" rx="2" fill="#8fa9b8" />
-        <path d="M-2 102L6 106" stroke="#8c243a" strokeWidth="3" />
-        <text
-          x="24"
-          y="110"
-          textAnchor="middle"
-          fontSize="8"
-          fontWeight="700"
-          fill="#632631"
-        >
-          GATE
-        </text>
+        <CampusPlan
+          full={large}
+          context={large}
+          active={group}
+          onBlock={large ? choose : undefined}
+        />
         <g transform="translate(82 -96) scale(2)" fill="#40533e">
           <path d="M0 -6L-2.5 1L0 -1L2.5 1Z" />
           <text y="6" fontSize="4.5" fontWeight="700" textAnchor="middle">
@@ -802,7 +836,7 @@ export default function Walk({
             key={i}
             cx={s.x}
             cy={s.z}
-            r={destination === i ? 4.4 : large ? 2.8 : 0}
+            r={destination === i ? 4.4 : large ? 2.3 : 0}
             fill="#008879"
             onClick={() => {
               if (!large) return;
@@ -853,9 +887,7 @@ export default function Walk({
               {room || stop.title}
               <ChevronDown size={17} />
             </button>
-            <small>
-              {["Third person", "First person", "Aerial"][mode]} · Approximate
-            </small>
+            <small>Approximate layout</small>
           </div>
           {!room && (
             <button
@@ -871,20 +903,24 @@ export default function Walk({
               <b ref={dot} />
             </button>
           )}
+          <div className="cameras" role="group" aria-label="Camera view">
+            {views.slice(0, room ? 2 : 3).map((name, i) => {
+              const Icon = [PersonStanding, Eye, Plane][i];
+              return (
+                <button
+                  key={name}
+                  title={name + " (C to switch)"}
+                  aria-label={name}
+                  aria-pressed={mode === i}
+                  onClick={() => cameraMode(i)}
+                >
+                  <Icon size={17} />
+                  <span>{name}</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="walkTools">
-            <button
-              title="Change camera (C)"
-              aria-label="Change camera"
-              onClick={() => cameraMode((m) => (m + 1) % (room ? 2 : 3))}
-            >
-              {mode === 0 ? (
-                <Eye />
-              ) : mode === 1 && !room ? (
-                <Plane />
-              ) : (
-                <Footprints />
-              )}
-            </button>
             <button
               title="Change outfit"
               aria-label="Change outfit"
@@ -896,7 +932,7 @@ export default function Walk({
               title="Reset (R)"
               aria-label="Reset position"
               onClick={() => {
-                cameraMode(1);
+                cameraMode((m) => m % 2);
                 jump.current(room ? index : 0);
               }}
             >
@@ -945,8 +981,8 @@ export default function Walk({
             </button>
           )}
           <div className="help">
-            WASD move · Drag to look · Shift run · Space jump · C camera · M map
-            · E info · Esc pause
+            WASD move · Drag to look · Shift run · Scroll zoom · Space jump · C
+            camera · M map · E info · Esc pause
           </div>
           <div
             className="stick"
@@ -1050,7 +1086,7 @@ export default function Walk({
                 <p>
                   {room
                     ? "Choose another room or return to the grounds."
-                    : "Choose a stop to jump there, or select Route to follow the teal trail."}
+                    : "Select a block to see what is inside. Choose a stop to jump there, or Route to follow the teal trail."}
                 </p>
                 {!room && <div className="planPanel">{plan(true)}</div>}
                 <div className="placeList">
@@ -1060,19 +1096,31 @@ export default function Walk({
                     value={filter}
                     onChange={(e) => search(e.target.value)}
                   />
-                  {!stops.some((s) => match(s.title + " " + s.name)) &&
-                    !rooms.some(match) && (
+                  <div className="groupTabs" role="group" aria-label="Filter">
+                    {groups.map((g) => (
+                      <button
+                        key={g}
+                        aria-pressed={group === g}
+                        onClick={() => choose(g)}
+                      >
+                        {g.length === 1 ? "Block " + g : g}
+                      </button>
+                    ))}
+                  </div>
+                  {!stops.some((s) => stopListed(s)) &&
+                    !rooms.some(
+                      (r) =>
+                        match(r) && (group === "All" || groupOf(r) === group),
+                    ) && (
                       <p>
                         No matches in 3D. Check the campus directory for
                         official views.
                       </p>
                     )}
-                  {stops.some((s) => match(s.title + " " + s.name)) && (
-                    <h3>Campus grounds</h3>
-                  )}
+                  {stops.some((s) => stopListed(s)) && <h3>Campus grounds</h3>}
                   {stops.map(
                     (s, i) =>
-                      match(s.title + " " + s.name) && (
+                      stopListed(s) && (
                         <div className="routeRow" key={s.title}>
                           <button onClick={() => travel(i)}>
                             <MapPin size={16} />
@@ -1092,25 +1140,41 @@ export default function Walk({
                         </div>
                       ),
                   )}
-                  {rooms.some(match) && <h3>Spaces to explore</h3>}
-                  {rooms
-                    .filter(match)
-                    .sort()
-                    .map((r) => (
-                      <button
-                        key={r}
-                        onClick={() => {
-                          if (r === room) jump.current(index);
-                          cameraMode((m) => (m === 2 ? 1 : m));
-                          guide(-1);
-                          enter(r);
-                          show(false);
-                        }}
-                      >
-                        <Footprints size={16} />
-                        {r}
-                      </button>
-                    ))}
+                  {groups.slice(1).map((g) => {
+                    if (group !== "All" && group !== g) return null;
+                    const list = rooms.filter(
+                      (r) => groupOf(r) === g && match(r),
+                    );
+                    if (!list.length) return null;
+                    return (
+                      <section key={g}>
+                        <h3>{g.length === 1 ? "Inside Block " + g : g}</h3>
+                        {list
+                          .sort(
+                            (a, b) =>
+                              whereIs(a).localeCompare(whereIs(b), "en", {
+                                numeric: true,
+                              }) || a.localeCompare(b),
+                          )
+                          .map((r) => (
+                            <button
+                              key={r}
+                              onClick={() => {
+                                if (r === room) jump.current(index);
+                                cameraMode((m) => m % 2);
+                                guide(-1);
+                                enter(r);
+                                show(false);
+                              }}
+                            >
+                              <Footprints size={16} />
+                              <span>{r}</span>
+                              <small>{whereIs(r)}</small>
+                            </button>
+                          ))}
+                      </section>
+                    );
+                  })}
                 </div>
               </div>
             </div>

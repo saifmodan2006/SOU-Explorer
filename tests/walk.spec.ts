@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import { rooms, stops } from "../src/stops";
 import { scenes, sceneURL } from "../src/directory";
 import { buildCampus } from "../src/campus";
+import { ground, drop } from "../src/terrain";
 import layout from "../data/campus-layout.json" with { type: "json" };
 const start = "-2.30,113.00";
 test("all ground stops and room spawns allow movement", async () => {
@@ -105,6 +106,62 @@ test("all ground stops and room spawns allow movement", async () => {
     });
   }
 });
+test("the ground climbs from the junction to the aircraft", () => {
+  // Walk the centre of the slope, from the junction up to the plaza.
+  const [jx, jz] = layout.nodes.junction,
+    [cx, cz] = layout.nodes.court;
+  let last = ground(jx, jz);
+  expect(last).toBeCloseTo(-drop, 1);
+  for (let i = 1; i <= 100; i++) {
+    const y = ground(jx + ((cx - jx) * i) / 100, jz + ((cz - jz) * i) / 100);
+    expect(y).toBeGreaterThanOrEqual(last - 0.001);
+    expect(y - last).toBeLessThan(0.1);
+    last = y;
+  }
+  expect(last).toBeCloseTo(0, 5);
+  for (const [x, z] of [layout.landmarks.aircraft, layout.gate.position])
+    expect(ground(x, z)).toBeCloseTo(0, 5);
+  // No route crosses a drop that the retaining walls should guard.
+  for (const [from, to] of layout.edges) {
+    const [ax, az] = layout.nodes[from as keyof typeof layout.nodes],
+      [bx, bz] = layout.nodes[to as keyof typeof layout.nodes],
+      n = Math.ceil(Math.hypot(bx - ax, bz - az) * 4);
+    for (let i = 1; i <= n; i++) {
+      const at = (k: number) =>
+        ground(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n);
+      expect
+        .soft(Math.abs(at(i) - at(i - 1)), `${from} to ${to}`)
+        .toBeLessThan(0.1);
+    }
+  }
+});
+test("landing search opens a place and the exit door leads outside", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Find a place on campus").fill("moot");
+  await page.locator(".found button").first().click();
+  const c = page.locator(".walk canvas");
+  await expect(c).toHaveAttribute("data-location", "Moot Court", {
+    timeout: 25000,
+  });
+  await page.keyboard.down("s");
+  await expect(c).toHaveAttribute("data-location", "Main Gate", {
+    timeout: 25000,
+  });
+  await page.keyboard.up("s");
+});
+test("map lists the rooms of a chosen block", async ({ page }) => {
+  await page.goto("/#walk=Block%20E");
+  await page.locator(".radar").click({ timeout: 25000 });
+  await page
+    .getByRole("group", { name: "Filter" })
+    .getByRole("button", { name: "Block B" })
+    .click();
+  await expect(page.locator(".placeList section button")).toHaveCount(4);
+  await expect(page.locator(".placeList")).toContainText("Moot Court");
+  await expect(page.locator(".placeList")).not.toContainText("Library");
+});
 test("walk, run, change camera, reset and compare a room", async ({ page }) => {
   await page.route("https://virtualtour.silveroakuni.ac.in/**", (r) =>
     r.fulfill({ body: "test" }),
@@ -129,7 +186,8 @@ test("walk, run, change camera, reset and compare a room", async ({ page }) => {
   await page.keyboard.press("r");
   await expect(c).toHaveAttribute("data-position", start);
   const first = await c.screenshot();
-  await page.getByLabel("Change camera").click();
+  await page.getByLabel("First person", { exact: true }).click();
+  await expect(c).toHaveAttribute("data-camera", "First person");
   expect((await c.screenshot()).equals(first)).toBe(false);
   await page.getByText("Locations", { exact: true }).click();
   await page.getByLabel("Search 3D locations").fill("library");
@@ -189,6 +247,9 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
   await expect
     .poll(async () => Number(await c.getAttribute("data-height")))
     .toBeGreaterThan(0);
+  await expect(c).toHaveAttribute("data-camera", "Third person");
+  await page.keyboard.press("c");
+  await expect(c).toHaveAttribute("data-camera", "First person");
   await page.keyboard.press("c");
   await expect(c).toHaveAttribute("data-camera", "Aerial");
   await page.keyboard.press("c");
@@ -214,6 +275,7 @@ test("jump, guide, inspect, pause and switch lighting", async ({ page }) => {
   await page.getByRole("button", { name: "Resume" }).click();
   await page.keyboard.press("c");
   await expect(c).toHaveAttribute("data-camera", "First person");
+  await expect(c).toHaveAttribute("data-ground", "0.00");
 });
 
 test("linked block opens its floor guide and steps into a room", async ({

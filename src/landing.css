@@ -1,0 +1,215 @@
+/* The landing page is a slow flight over the live model, with the copy set on a shaded edge. */
+.landing {
+  color: #fff;
+  background: #27322d;
+}
+.landing:before {
+  background:
+    linear-gradient(
+      90deg,
+      #10191ae6 0%,
+      #10191aa8 30%,
+      #10191a2e 56%,
+      transparent 74%
+    ),
+    linear-gradient(0deg, #10191ad9 0%, transparent 34%);
+  mask-image: none;
+}
+.landing .brand {
+  background: #fffdf7;
+  padding: 9px 16px;
+  border-radius: 14px;
+}
+.landing .brand .universityLogo {
+  width: clamp(140px, 12vw, 176px);
+}
+.landing header nav {
+  gap: 26px;
+  padding: 6px 6px 6px 24px;
+  border-radius: 40px;
+  background: #fffdf7;
+  color: var(--ink);
+  font-size: 14px;
+}
+.landing header nav a {
+  background: var(--ink);
+  color: #fff;
+  border: 0;
+}
+.landing .mobile {
+  color: var(--ink);
+}
+.landing main {
+  min-height: 0;
+  margin: 0;
+  padding: 3vh 0 4vh;
+  align-items: flex-end;
+}
+.landing .copy {
+  width: min(100%, 560px);
+  z-index: 2;
+}
+.landing .eyebrow {
+  color: #f3cf8f;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.landing h1 {
+  font-size: clamp(50px, 5.6vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin: 0.22em 0 0.3em;
+  text-wrap: balance;
+}
+.landing h1 span {
+  color: #f3cf8f;
+}
+.landing .copy p {
+  color: #eceee9;
+  font-size: clamp(16px, 1.2vw, 20px);
+  max-width: 30em;
+  margin: 0 0 1.4em;
+}
+.finder {
+  position: relative;
+  pointer-events: auto;
+  margin-bottom: 22px;
+}
+.finder label {
+  background: #fffdf7;
+  color: var(--ink);
+  border: 0;
+  border-radius: 16px;
+  padding: 15px 18px;
+}
+.finder label:focus-within {
+  outline: 3px solid #f3cf8f;
+  outline-offset: 2px;
+}
+.finder input {
+  background: none;
+  font-size: 17px;
+}
+.finder input:focus-visible {
+  outline: none;
+}
+.finder input::placeholder {
+  color: #62665f;
+}
+.popular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.popular button {
+  padding: 9px 15px;
+  border-radius: 20px;
+  background: #10191a8c;
+  box-shadow: inset 0 0 0 1px #ffffff59;
+  font-size: 14px;
+}
+.popular button:hover {
+  background: #fffdf7;
+  color: var(--ink);
+}
+.found {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 6px;
+  border-radius: 16px;
+  background: #fffdf7;
+  color: var(--ink);
+  box-shadow: 0 16px 44px #0006;
+}
+.found button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 11px;
+}
+.found button:hover,
+.found button:focus-visible {
+  background: #f4e8e3;
+}
+.found small {
+  margin: 0;
+  font-size: 13px;
+}
+.landing .found p {
+  margin: 0;
+  padding: 12px;
+  color: #595c57;
+}
+.landing .cta {
+  font-size: 17px;
+  padding: 17px 28px;
+  box-shadow: none;
+}
+.landing .choices {
+  color: var(--ink);
+  background: #fffdf7;
+  border: 0;
+  box-shadow: none;
+}
+.landing footer {
+  color: #e3e6e0;
+}
+.landing footer button:hover {
+  color: #f3cf8f;
+}
+@media (max-height: 800px) and (min-width: 761px) {
+  .landing h1 {
+    font-size: clamp(44px, 4.6vw, 62px);
+  }
+  .landing h1 br {
+    display: none;
+  }
+  .landing main {
+    padding: 0 0 2.4vh;
+  }
+  .landing .choices {
+    padding: 14px 0;
+  }
+  .landing footer {
+    min-height: 52px;
+  }
+}
+@media (max-width: 760px) {
+  .landing:before {
+    background: linear-gradient(
+      0deg,
+      #10191af2 0%,
+      #10191ad1 52%,
+      #10191a26 78%,
+      transparent
+    );
+  }
+  .landing main {
+    flex: 1 0 auto;
+    justify-content: flex-end;
+    padding: 34svh 0 20px;
+  }
+  .landing .copy {
+    text-align: left;
+  }
+  .landing .eyebrow {
+    justify-content: flex-start;
+  }
+  .landing h1 {
+    font-size: clamp(42px, 12.5vw, 64px);
+  }
+  .landing .copy p {
+    max-width: none;
+    margin-left: 0;
+  }
+  .landing .cta {
+    width: 100%;
+  }
+}

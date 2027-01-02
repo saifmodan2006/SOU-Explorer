@@ -31,6 +31,35 @@ export const place = ([block, floor]: Space) =>
   ]
     .filter(Boolean)
     .join(", ");
+// The heading each room is listed under, and its published floor.
+export const groups = [
+  "All",
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "Hostel",
+  "Sports",
+  "Other rooms",
+];
+export function groupOf(name: string) {
+  const block = spaces[name]?.[0] ?? "";
+  if (groups.includes(block) && block) return block;
+  return "|Basketball & Skating|Cricket|Swimming Pool|Pickleball|Table Tennis|Tennis|".includes(
+    "|" + name + "|",
+  )
+    ? "Sports"
+    : "Other rooms";
+}
+export function whereIs(name: string) {
+  const floor = spaces[name]?.[1];
+  return !floor
+    ? "Floor not published"
+    : floor === "Ground"
+      ? "Ground floor"
+      : "Floor " + floor;
+}
 export function viewInfo(name: string, title = "") {
   const space = spaces[title] ?? spaces[name];
   if (space) return place(space) + ". " + space[2];
