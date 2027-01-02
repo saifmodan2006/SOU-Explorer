@@ -61,6 +61,7 @@ const desc = [
   "View buildings and nearby roads",
   "Walk the 3D campus",
 ];
+const supportDismissedKey = "sou-explorer:support-dismissed";
 
 function External({
   url,
@@ -170,8 +171,23 @@ function App() {
     [filter, setFilter] = useState("All"),
     [error, setError] = useState(false),
     [full, setFull] = useState(false);
-  const [supportVisible, setSupportVisible] = useState(true);
+  const [supportVisible, setSupportVisible] = useState(() => {
+    try {
+      return localStorage.getItem(supportDismissedKey) !== "true";
+    } catch {
+      return true;
+    }
+  });
   const exploreButton = useRef<HTMLButtonElement>(null);
+  function dismissSupport() {
+    setSupportVisible(false);
+    exploreButton.current?.focus({ preventScroll: true });
+    try {
+      localStorage.setItem(supportDismissedKey, "true");
+    } catch {
+      // The panel still closes when browser storage is unavailable.
+    }
+  }
   const [epoch, restart] = useState(0);
   const [scene, setScene] = useState(0),
     [loading, busy] = useState(true);
@@ -397,10 +413,7 @@ function App() {
                     <button
                       type="button"
                       aria-label="Close support options"
-                      onClick={() => {
-                        setSupportVisible(false);
-                        exploreButton.current?.focus({ preventScroll: true });
-                      }}
+                      onClick={dismissSupport}
                     >
                       <X size={18} aria-hidden="true" />
                     </button>

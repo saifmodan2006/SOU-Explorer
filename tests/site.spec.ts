@@ -99,6 +99,11 @@ test("no WebGL and touch", async ({ browser }) => {
   await expect(
     page.getByRole("button", { name: "Explore Campus" }),
   ).toBeFocused();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Explore Campus" }),
+  ).toBeVisible();
+  await expect(support).toHaveCount(0);
   await page.getByText("3D Overview").tap();
   await expect(page.locator(".warning")).toBeVisible();
   await page.getByLabel("Zoom in").tap();
