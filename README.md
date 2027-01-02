@@ -2,15 +2,13 @@
 
 [Explore the campus on GitHub Pages](https://saifmodan2006.github.io/SOU-Explorer/)
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge)](https://buymeacoffee.com/devbysaif) [![Buy Me a Chai](https://img.shields.io/badge/Buy%20Me%20a%20Chai-8B4513?style=for-the-badge)](https://www.buymeachai.in/saifmodan000)
+
 Independent student project for Silver Oak University, Gota, Ahmedabad. No university endorsement is implied.
 
 ![SOU Explorer campus preview](SOU-Explorer.jpg)
 
 The [Codex skills directory](.agents/skills/) contains 159 Three.js, Blender and animation skills with their original licenses and source revisions.
-
-## Support the project
-
-Support Saif Modan, the creator of SOU-Explorer, through [Buy Me a Coffee](https://buymeacoffee.com/devbysaif) or [Buy Me a Chai](https://www.buymeachai.in/saifmodan000).
 
 ## Run locally
 

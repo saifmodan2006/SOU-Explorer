@@ -87,6 +87,18 @@ test("no WebGL and touch", async ({ browser }) => {
   );
   await page.goto("/");
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
+  const support = page.getByRole("region", { name: "Support the project" });
+  await expect(
+    support.getByRole("link", { name: "Buy Me a Coffee" }),
+  ).toHaveAttribute("href", "https://buymeacoffee.com/devbysaif");
+  await expect(
+    support.getByRole("link", { name: "Buy Me a Chai" }),
+  ).toHaveAttribute("href", "https://www.buymeachai.in/saifmodan000");
+  await support.getByRole("button", { name: "Close support options" }).tap();
+  await expect(support).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Explore Campus" }),
+  ).toBeFocused();
   await page.getByText("3D Overview").tap();
   await expect(page.locator(".warning")).toBeVisible();
   await page.getByLabel("Zoom in").tap();

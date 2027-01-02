@@ -170,6 +170,8 @@ function App() {
     [filter, setFilter] = useState("All"),
     [error, setError] = useState(false),
     [full, setFull] = useState(false);
+  const [supportVisible, setSupportVisible] = useState(true);
+  const exploreButton = useRef<HTMLButtonElement>(null);
   const [epoch, restart] = useState(0);
   const [scene, setScene] = useState(0),
     [loading, busy] = useState(true);
@@ -380,10 +382,39 @@ function App() {
               />
               <button
                 className="cta"
+                ref={exploreButton}
                 onClick={() => (unsupported ? fallback() : go(3))}
               >
                 Explore Campus <ArrowRight size={21} />
               </button>
+              {supportVisible && (
+                <section
+                  className="support-panel"
+                  aria-labelledby="support-title"
+                >
+                  <div className="support-heading">
+                    <h2 id="support-title">Support the project</h2>
+                    <button
+                      type="button"
+                      aria-label="Close support options"
+                      onClick={() => {
+                        setSupportVisible(false);
+                        exploreButton.current?.focus({ preventScroll: true });
+                      }}
+                    >
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="support-links">
+                    <External url="https://buymeacoffee.com/devbysaif">
+                      Buy Me a Coffee
+                    </External>
+                    <External url="https://www.buymeachai.in/saifmodan000">
+                      Buy Me a Chai
+                    </External>
+                  </div>
+                </section>
+              )}
             </div>
           </>
         )}
@@ -460,17 +491,9 @@ function App() {
               <Info size={15} />
               Unofficial 3D campus simulation. Approximate layout.
             </span>
-            <div className="footer-links">
-              <External url="https://buymeacoffee.com/devbysaif">
-                Buy Me a Coffee
-              </External>
-              <External url="https://www.buymeachai.in/saifmodan000">
-                Buy Me a Chai
-              </External>
-              <button onClick={() => open("About")}>
-                Sources & credits <ArrowUpRight size={15} />
-              </button>
-            </div>
+            <button onClick={() => open("About")}>
+              Sources & credits <ArrowUpRight size={15} />
+            </button>
           </footer>
         </>
       ) : mode === 1 || mode === 3 ? null : (

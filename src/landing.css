@@ -152,6 +152,57 @@
   padding: 17px 28px;
   box-shadow: none;
 }
+.support-panel {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 2px 12px 12px;
+  border-radius: 16px;
+  background: #fffdf7;
+  color: var(--ink);
+  pointer-events: auto;
+}
+.support-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.support-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: normal;
+}
+.support-heading button {
+  width: 44px;
+  height: 44px;
+  margin-right: -6px;
+  border-radius: 12px;
+}
+.support-heading button:hover {
+  background: #f4e8e3;
+}
+.support-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.support-links a {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: #f7d97c;
+  color: #38280f;
+  font-size: 14px;
+}
+.support-links a + a {
+  background: #f1e4d8;
+}
+.support-links a:hover {
+  background: #38280f;
+  color: #fffdf7;
+}
 .landing .choices {
   color: var(--ink);
   background: #fffdf7;
@@ -162,14 +213,7 @@
   color: #e3e6e0;
   gap: 12px;
 }
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 20px;
-}
-.landing footer button:hover,
-.landing footer a:hover {
+.landing footer button:hover {
   color: #f3cf8f;
 }
 @media (max-height: 800px) and (min-width: 761px) {
@@ -203,6 +247,12 @@
     flex: 1 0 auto;
     justify-content: flex-end;
     padding: 34svh 0 20px;
+  }
+  .landing main:has(.support-panel) {
+    padding-top: 22svh;
+  }
+  .support-panel {
+    width: 100%;
   }
   .landing .copy {
     text-align: left;
