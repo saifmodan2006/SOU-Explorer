@@ -381,8 +381,7 @@ function App() {
                 Ahmedabad, Gujarat
               </div>
               <h1>
-                Silver Oak
-                <br />
+                Silver Oak <br />
                 Campus <span>3D</span>
               </h1>
               <p>
