@@ -59,7 +59,7 @@ const green = (rand: () => number, lift = 0) => {
   return `hsl(${82 + v * 22} ${34 + rand() * 20}% ${22 + lift + rand() * 19}%)`;
 };
 
-export function nature() {
+export function nature(level: (x: number, z: number) => number = () => 0) {
   const time = { value: 0 };
   function foliage(map: T.Texture | null, sway: number, puffy: boolean) {
     const m = new T.MeshStandardMaterial({
@@ -405,7 +405,7 @@ export function nature() {
       .get(key)!
       .m.push(
         new T.Matrix4().compose(
-          new T.Vector3(x, y, z),
+          new T.Vector3(x, y + level(x, z), z),
           new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), yaw),
           new T.Vector3(scale, scale, scale),
         ),

@@ -94,7 +94,7 @@ export function route(from: Point, to: Point, pass: Pass) {
     for (let i = goal; i !== undefined; i = prev[i]) points.unshift(nodes[i]);
   return { points, length: cost[goal] };
 }
-export function guidance(pass: Pass) {
+export function guidance(pass: Pass, ground: (x: number, z: number) => number) {
   const markers = new T.InstancedMesh(
     new T.CircleGeometry(0.135, 10).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: 0x0baaa1 }),
@@ -129,13 +129,11 @@ export function guidance(pass: Pass) {
         b = segments[i],
         length = distance(a, b);
       while (offset < length && markers.count < 400) {
+        const x = a.x + ((b.x - a.x) * offset) / length,
+          z = a.z + ((b.z - a.z) * offset) / length;
         markers.setMatrixAt(
           markers.count++,
-          matrix.makeTranslation(
-            a.x + ((b.x - a.x) * offset) / length,
-            0.06,
-            a.z + ((b.z - a.z) * offset) / length,
-          ),
+          matrix.makeTranslation(x, ground(x, z) + 0.07, z),
         );
         offset++;
       }

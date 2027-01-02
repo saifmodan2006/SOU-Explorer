@@ -26,6 +26,11 @@ export const stops: Stop[] = [
   ["Central Area/Block E", "Silver Oak sculpture", 7, 12.6, 2.84],
   ["Temple", "Temple approach", 12.4, 84.6, 1.1],
   ["EV Charging & Parking", "Parking forecourt", -8, 121, 1.25],
+  ["Centre point connecting", "Slope to the plaza", 25.5, 41, 0.95],
+  ["Block D", "Block D steps", -12.5, 10.6, 0],
+  ["Royal Enfield", "Workshop lane", 2.5, -46, -0.75],
+  ["Hostel Room (4 sharing)", "Hostel entrance", -6, 112.6, 0.4],
+  ["Main Gate", "Tea stall", 11, 120, -0.8],
 ].map((row) => {
   const [name, title, x, z, yaw] = row as [
     string,
@@ -44,6 +49,8 @@ export const blockAt: Record<string, "A" | "B" | "C" | "D" | "E"> = {
   "Block D": "D",
   "Block E": "E",
   "Silver Oak sculpture": "E",
+  "Block D steps": "D",
+  "Workshop lane": "C",
 };
 export const rooms = [
   "E-B Foyer 2",

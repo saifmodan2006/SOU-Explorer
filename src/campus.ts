@@ -3,6 +3,9 @@ import layout from "../data/campus-layout.json" with { type: "json" };
 import { surfaces, browser, type Surface } from "./materials";
 import { nature } from "./nature";
 import { architecture, buildGrounds, type Kit } from "./grounds";
+import { ground } from "./terrain";
+import { interior, themeOf, bystanders } from "./interiors";
+import { figure, type Pose } from "./student";
 import * as T from "three";
 export const courts = [
   "Swimming Pool",
@@ -29,7 +32,8 @@ export function buildCampus(room = "", redraw?: () => void) {
     }
   >();
   const { get, night } = surfaces(redraw, !room || outdoor);
-  const plants = nature();
+  const level = room ? () => 0 : ground;
+  const plants = nature(level);
   let surface: Surface = "paint";
   const use = (s: Surface) => (surface = s);
   const unit = new T.BoxGeometry(),
@@ -42,6 +46,8 @@ export function buildCampus(room = "", redraw?: () => void) {
       .scale(1, 1, 2);
   let tx = 0,
     tz = 0,
+    ty = 0,
+    lean = 0,
     angle = 0;
   function local(x: number, z: number) {
     return [
@@ -49,10 +55,48 @@ export function buildCampus(room = "", redraw?: () => void) {
       tz + z * Math.cos(angle) - x * Math.sin(angle),
     ];
   }
-  function place(x = 0, z = 0, a = 0) {
+  // Everything placed here stands on the ground at x, z. With tilt it also follows
+  // the slope along its local Z axis.
+  function place(x = 0, z = 0, a = 0, tilt = false) {
     tx = x;
     tz = z;
     angle = a;
+    ty = level(x, z);
+    const [ax, az] = local(0, 2),
+      [bx, bz] = local(0, -2);
+    lean = tilt ? (level(ax, az) - level(bx, bz)) / 4 : 0;
+  }
+  // Ground height at a local point relative to the current place.
+  const lift = (x: number, z: number) => {
+    const [a, b] = local(x, z);
+    return level(a, b) - ty - z * lean;
+  };
+  const people: {
+    x: number;
+    y: number;
+    z: number;
+    yaw: number;
+    pose: Pose;
+    look: number;
+  }[] = [];
+  // Someone at a local point, facing local -Z when turn is 0.
+  function person(
+    x: number,
+    z: number,
+    turn: number,
+    pose: Pose,
+    look = people.length,
+    y = 0,
+  ) {
+    const [a, b] = local(x, z);
+    people.push({
+      x: a,
+      y: level(a, b) + y,
+      z: b,
+      yaw: angle + turn,
+      pose,
+      look,
+    });
   }
   // Oriented rectangle: centre, half extents, then the cosine and sine of its turn.
   function solid(x: number, z: number, w: number, d: number) {
@@ -87,8 +131,10 @@ export function buildCampus(room = "", redraw?: () => void) {
     const batch = batches.get(key)!;
     batch.m.push(
       new T.Matrix4().compose(
-        new T.Vector3(a, y, b),
-        new T.Quaternion().setFromEuler(new T.Euler(0, angle + ry, rz, "YXZ")),
+        new T.Vector3(a, y + ty + z * lean, b),
+        new T.Quaternion().setFromEuler(
+          new T.Euler(-Math.atan(lean), angle + ry, rz, "YXZ"),
+        ),
         new T.Vector3(w, h, d),
       ),
     );
@@ -180,7 +226,7 @@ export function buildCampus(room = "", redraw?: () => void) {
     );
     mesh.receiveShadow = !branded;
     const [a, b] = local(x, z);
-    mesh.position.set(a, y, b);
+    mesh.position.set(a, y + ty + z * lean, b);
     mesh.rotation.y = angle + rotation;
     world.add(mesh);
   }
@@ -206,7 +252,7 @@ export function buildCampus(room = "", redraw?: () => void) {
           }),
     );
     const [a, b] = local(x, z);
-    mesh.position.set(a, y, b);
+    mesh.position.set(a, y + ty + z * lean, b);
     mesh.rotation.y = angle + (options.rotation ?? 0);
     mesh.receiveShadow = !options.glow;
     world.add(mesh);
@@ -216,6 +262,9 @@ export function buildCampus(room = "", redraw?: () => void) {
     shape,
     place,
     solid,
+    person,
+    lift,
+    base: () => ty,
     local,
     use,
     get,
@@ -268,27 +317,57 @@ export function buildCampus(room = "", redraw?: () => void) {
       navy = "#273957",
       tile = "#e4e1d8",
       metal = "#535a5e";
-    function chair(x: number, z: number, c = navy) {
-      solid(x, z, 0.56, 0.52);
-      shape(x, 0.45, z, 0.46, 0.05, 0.44, c);
+    const { seats = 0, pose = "sit" } = themeOf(room);
+    // Chairs face -Z at turn 0. Some of them are taken, depending on the room.
+    function chair(x: number, z: number, c = navy, turn = 0, taken = seats) {
+      const cs = Math.cos(turn),
+        sn = Math.sin(turn);
+      const part = (
+        dx: number,
+        y: number,
+        dz: number,
+        w: number,
+        h: number,
+        d: number,
+        colour: string,
+        geo: T.BufferGeometry = unit,
+        ry = 0,
+      ) =>
+        shape(
+          x + dx * cs + dz * sn,
+          y,
+          z + dz * cs - dx * sn,
+          w,
+          h,
+          d,
+          colour,
+          geo,
+          turn + ry,
+        );
+      solid(x, z, 0.56, 0.54);
+      use("plastic");
+      part(0, 0.45, 0, 0.46, 0.045, 0.44, c);
       // Back built from three staves so it curves around the sitter.
       for (const k of [-1, 0, 1])
-        shape(
-          x + k * 0.145,
+        part(
+          k * 0.145,
           0.76,
-          z + 0.235 - Math.abs(k) * 0.03,
+          0.235 - Math.abs(k) * 0.03,
           0.16,
-          0.32,
+          0.34,
           0.025,
           c,
           unit,
           k * 0.35,
         );
-      for (let s of [-1, 1]) {
-        shape(x + s * 0.2, 0.6, z + 0.21, 0.03, 0.34, 0.03, metal, pole);
-        for (let q of [-1, 1])
-          shape(x + s * 0.2, 0.22, z + q * 0.19, 0.03, 0.44, 0.03, metal, pole);
+      use("metal");
+      for (const s of [-1, 1]) {
+        part(s * 0.2, 0.6, 0.21, 0.026, 0.34, 0.026, metal, pole);
+        for (const q of [-1, 1])
+          part(s * 0.2, 0.22, q * 0.19, 0.026, 0.44, 0.026, metal, pole);
       }
+      use("paint");
+      if (rand() < taken) kit.person(x + 0.02 * sn, z + 0.02 * cs, turn, pose);
     }
     function desk(x: number, z: number, w: number, d: number, c = wood) {
       solid(x, z, w, d);
@@ -526,91 +605,8 @@ export function buildCampus(room = "", redraw?: () => void) {
       }
       return;
     }
-    const wall =
-      room.startsWith("Management") ||
-      room.startsWith("Admission") ||
-      room.startsWith("Derma")
-        ? wood
-        : room === "Table Tennis"
-          ? "#295842"
-          : room === "Smart Classroom"
-            ? "#a9875f"
-            : room.startsWith("Hostel")
-              ? "#edbfae"
-              : room === "E-Resource Studio"
-                ? slate
-                : room === "Moot Court"
-                  ? wood
-                  : room === "E-B Foyer 1"
-                    ? "#bc1b24"
-                    : room === "Aryabhata Auditorium"
-                      ? "#244579"
-                      : room === "Conference Room"
-                        ? "#9d8c82"
-                        : "#e5e3df";
-    shape(
-      0,
-      -0.094,
-      0,
-      14,
-      0.18,
-      18,
-      room === "Table Tennis" ? "#c94f49" : tile,
-    );
-    shape(0, 4, 0, 14, 0.17, 18, white);
-    for (let i = -7; i <= 7; i++) {
-      shape(i, 0.001, 0, 0.012, 0.004, 18, "#a6a398");
-      shape(i, 3.896, 0, 0.016, 0.018, 18, "#afaead");
-    }
-    for (let i = -9; i <= 9; i++) {
-      shape(0, 0.001, i, 14, 0.004, 0.012, "#a6a398");
-      shape(0, 3.896, i, 14, 0.018, 0.016, "#afaead");
-    }
-    for (let s of [-1, 1]) {
-      shape(s * 7, 2, 0, 0.2, 4, 18, wall);
-      // Exposed brick end wall in the hostel rooms
-      const bricks = room.startsWith("Hostel") && s === -1;
-      if (bricks) use("brick");
-      shape(0, 2, s * 9, 14, 4, 0.2, bricks ? "#a4593f" : wall);
-      use("paint");
-      for (let i = -6; i < 9; i += 3) {
-        use("glow");
-        shape(s * 6.88, 2, i, 0.05, 1.66, 2.45, "#b9cfdb");
-        shape(s * 6.865, 1.42, i, 0.04, 0.5, 2.45, "#a9b79a");
-        use("paint");
-        shape(s * 6.77, 2, i, 0.08, 1.77, 0.07, cream);
-        shape(s * 6.77, 1.17, i, 0.21, 0.09, 2.65, cream);
-      }
-    }
-    for (let i = -4; i <= 4; i += 2)
-      for (let j = -7; j <= 7; j += 3)
-        shape(i + 0.5, 3.87, j + 0.5, 0.8, 0.05, 0.8, "#ffffff");
-    for (const [x, z] of [
-      [-3, -3],
-      [3, -3],
-      [-3, 3.5],
-      [3, 3.5],
-    ]) {
-      shape(x, 3.66, z, 0.05, 0.45, 0.05, metal, pole);
-      shape(x, 3.42, z, 0.26, 0.12, 0.26, "#d8d4c9", pole);
-      for (let k = 0; k < 3; k++)
-        shape(
-          x + Math.cos(k * 2.09) * 0.42,
-          3.41,
-          z - Math.sin(k * 2.09) * 0.42,
-          0.66,
-          0.015,
-          0.13,
-          "#d8d4c9",
-          unit,
-          k * 2.09,
-        );
-    }
-    for (const x of [-3.4, 3.4]) {
-      shape(x, 3.45, -8.72, 1.05, 0.32, 0.24, "#f4f3ef");
-      shape(x, 3.31, -8.62, 0.9, 0.03, 0.06, slate);
-    }
-    sign(room.toUpperCase(), 0, 3.12, -8.85, 5.2, 0.57, navy, white);
+    const { board, crowd } = interior(room, kit);
+    sign(room.toUpperCase(), 0, 3.3, -8.8, 4.6, 0.42, navy, white);
     if (room === "E-B Foyer 2" || room === "Admission Cell 2") {
       const elevator = room === "E-B Foyer 2";
       for (let s of [-1, 1]) {
@@ -651,12 +647,53 @@ export function buildCampus(room = "", redraw?: () => void) {
       shape(1.51, 1.4, -8.15, 1, 2.8, 0.28, brick);
       screen(-0.83, -8);
     } else if (room === "Central Instrumentation Lab (Science)") {
-      for (let i of [-4, 0, 4]) shelf(i, -7.8);
-      desk(0, -2, 5.5, 1.78, "#289265");
-      solid(-5, 1, 2, 3);
-      shape(-5, 1, 1, 2, 2, 3, white);
-      for (let i of [-2, -1, 0, 1, 2])
-        shape(i, 1.08, -2, 0.3, 0.55, 0.3, glass, pole);
+      // Steel cupboards, blue drying ovens and green-topped benches
+      for (let i = 0; i < 7; i++) {
+        const x = -5.4 + i * 1.8;
+        use("plastic");
+        shape(x, 1, -8.4, 1.7, 2, 0.7, i % 3 ? "#59646f" : "#9fb0ba");
+        use("dark");
+        shape(x, 1, -8.04, 0.02, 1.9, 0.02, "#2e343a");
+        use("metal");
+        for (const k of [-0.1, 0.1])
+          shape(x + k, 1.05, -8.03, 0.02, 0.3, 0.03, "#d8d8d4");
+        use("paint");
+        solid(x, -8.4, 1.7, 0.7);
+      }
+      for (const z of [-5.6, -3.9, -2.2]) {
+        use("carpaint");
+        shape(-6.1, 0.85, z, 1.2, 1.5, 1.3, "#2457a6");
+        use("metal");
+        shape(-5.48, 0.8, z, 0.03, 1, 0.95, "#c8cdd0");
+        shape(-5.43, 0.8, z + 0.5, 0.06, 0.34, 0.04, "#e6e8e8");
+        use("glow");
+        shape(-5.48, 1.46, z - 0.3, 0.03, 0.1, 0.3, "#ff8a4a");
+        use("paint");
+        solid(-6.1, z, 1.2, 1.3);
+      }
+      for (const z of [-4.6, -1.4]) {
+        desk(0.6, z, 5.2, 1.3, "#2f9e63");
+        for (let i = -2; i <= 2; i++) {
+          const x = 0.6 + i * 1.02;
+          if (i % 2) {
+            // Microscope
+            use("plastic");
+            shape(x, 0.86, z, 0.2, 0.05, 0.28, "#eceff0");
+            shape(x, 1.03, z - 0.1, 0.06, 0.34, 0.07, "#eceff0");
+            shape(x, 1.2, z, 0.06, 0.24, 0.06, "#26282c", pole, 0, 0.3);
+            shape(x, 0.97, z + 0.02, 0.17, 0.02, 0.16, "#26282c");
+          } else {
+            use("glass");
+            shape(x, 0.93, z, 0.13, 0.2, 0.13, "#7fb7c9", pole);
+            shape(x + 0.22, 0.9, z + 0.14, 0.09, 0.14, 0.09, "#d98a4a", pole);
+            shape(x - 0.2, 0.92, z + 0.1, 0.07, 0.18, 0.07, "#7ac08c", pole);
+          }
+          use("paint");
+          chair(x, z + 1, iron);
+        }
+      }
+      desk(5.9, 2.6, 1.2, 2, white);
+      screen(5.9, 2.6);
     } else if (room === "Super Computer") {
       desk(0, -3, 4, 1.4, wood);
       screen(0, -3);
@@ -688,22 +725,35 @@ export function buildCampus(room = "", redraw?: () => void) {
     } else if (
       room === "OPD" ||
       room === "OPD 2" ||
+      room === "Advance Nursing Lab (Nursing)" ||
       room === "Derma clinic room inside"
     ) {
       const clinic = room.startsWith("Derma");
       for (let x of clinic ? [0] : [-3, 3]) {
-        desk(x, -2, 1.57, 4, clinic ? white : iron);
-        shape(x, 1, -3.6, 1.4, 0.32, 0.68, cream);
+        desk(x, -2, 0.95, 2.1, clinic ? white : iron);
+        use("cloth");
+        shape(x, 0.88, -2, 0.92, 0.12, 2.06, clinic ? "#e8dfe2" : "#33405a");
+        shape(x, 0.99, -2.8, 0.62, 0.12, 0.38, cream);
+        shape(x, 0.95, -1.5, 0.94, 0.03, 0.9, "#8fc4bd");
+        use("paint");
         if (room === "OPD")
           for (let s of [-1, 1]) {
-            shape(x + s * 0.78, 2, -2, 0.046, 0.046, 4, metal);
-            for (let t of [-1, 1])
-              shape(x + s * 0.78, 1, -2 + t * 2, 0.045, 2, 0.045, metal);
+            shape(x + s * 0.55, 2.1, -2, 0.04, 0.04, 2.2, white);
+            for (let t of [-1, 1]) {
+              shape(x + s * 0.55, 1.05, -2 + t * 1.1, 0.04, 2.1, 0.04, white);
+              shape(x, 2.1, -2 + t * 1.1, 1.1, 0.04, 0.04, white);
+            }
           }
       }
       if (room === "OPD 2") shape(1, 1.78, -2, 0.15, 3.45, 6, "#228579");
-      desk(-5, -5, 1.3, 1.22, glass);
+      desk(-5, -5, 1.6, 0.8, white);
       screen(-5, -5);
+      chair(-5, -4.1, navy, 0, 1);
+      for (const z of [3.6, 4.5, 5.4]) chair(-5.9, z, navy, -Math.PI / 2);
+      crowd([
+        [clinic ? 0.95 : -2.1, -2.3, Math.PI / 2, "stand", 4],
+        [clinic ? 1.5 : 3.9, -1.2, 1.9, "talk", 7],
+      ]);
     } else if (room === "Hydroponics Lab") {
       for (let x of [-4.6, -2.1, 2.1, 4.6]) {
         solid(x, -1, 1.54, 11);
@@ -906,10 +956,44 @@ export function buildCampus(room = "", redraw?: () => void) {
           shape(x, 0.89, z + 0.47, 0.098, 0.098, 0.098, white, ball);
         }
     } else if (room === "E-Resource Studio") {
+      // Acoustic foam, a camera on its tripod and a control desk
+      use("cloth");
+      for (const s of [-1, 1])
+        for (let i = 0; i < 9; i++)
+          for (let j = 0; j < 3; j++)
+            shape(
+              s * 6.84,
+              1.2 + j * 0.9,
+              -7.2 + i * 1.7,
+              0.1,
+              0.8,
+              1.55,
+              (i + j) % 2 ? "#2a2f3a" : "#59627a",
+            );
+      use("dark");
+      for (let k = 0; k < 3; k++)
+        shape(
+          Math.cos(k * 2.09) * 0.2,
+          0.68,
+          0.4 + Math.sin(k * 2.09) * 0.2,
+          0.04,
+          1.36,
+          0.04,
+          "#1c1e22",
+          pole,
+        );
+      shape(0, 1.46, 0.4, 0.22, 0.2, 0.42, "#1c1e22");
+      shape(0, 1.46, 0.14, 0.13, 0.13, 0.16, "#3a3d44");
+      solid(0, 0.4, 0.5, 0.5);
+      use("paint");
+      desk(-4.6, 2.6, 2.4, 0.9);
+      screen(-5, 2.6);
+      screen(-4, 2.6);
+      chair(-4.5, 3.5, iron);
       shape(0, 1.93, -6, 7.5, 3.8, 0.11, "#69cc39");
       solid(0, -6, 7.5, 0.12);
       for (let s of [-1, 1]) {
-        chair(s, -3.95);
+        chair(s, -3.95, navy, Math.PI + s * 0.35);
         shape(s * 3, 1.3, 1, 0.075, 2.6, 0.075, iron);
         shape(s * 3, 2.5, 1, 1.03, 0.69, 0.24, white);
       }
@@ -927,33 +1011,109 @@ export function buildCampus(room = "", redraw?: () => void) {
         shape(x, 1.44, -4.8, 1, 1.66, 0.19, gold, leaf);
       }
     } else if (room.startsWith("Hostel Room")) {
+      // Single beds against the left wall, study desks and wardrobes opposite
       const n = room.includes("3") ? 3 : 4;
       for (let i = 0; i < n; i++) {
-        const x = 2.74 * (i - (n - 1) / 2);
-        shape(x, 0.28, -5, 1.97, 0.56, 4.6, wood);
-        solid(x, -5, 1.97, 4.6);
-        shape(
-          x,
-          0.67,
-          -5,
-          1.97,
-          0.22,
-          4.58,
-          ["#b5576f", "#dfae54", "#ad89aa", "#798aaa"][i],
-        );
-        shape(x, 1, -7.24, 1.97, 1.55, 0.16, wood);
-        shape(x, 0.92, -6.64, 1.15, 0.27, 0.57, white, ball);
-        shape(x, 2.58, -8.48, 2.41, 0.19, 0.79, wood);
+        const z = -7.6 + i * 2.7,
+          quilt = ["#23407a", "#e9e2cf", "#a8434f", "#3f7a68"][i];
+        use("wood");
+        shape(-5.75, 0.22, z, 2.15, 0.34, 1.05, "#a9743f");
+        shape(-6.8, 0.62, z, 0.08, 1.05, 1.15, "#8a5a33");
+        use("cloth");
+        shape(-5.72, 0.48, z, 2.05, 0.2, 0.98, "#eeeae0");
+        shape(-5.35, 0.57, z, 1.3, 0.08, 1.02, quilt);
+        for (let k = 0; k < 9; k++)
+          shape(
+            -5.9 + (k % 5) * 0.28,
+            0.613,
+            z - 0.34 + ((k * 3) % 4) * 0.22,
+            0.11,
+            0.008,
+            0.11,
+            ["#f3c14b", "#e8605a", "#f4f1e6"][k % 3],
+            pole,
+          );
+        shape(-6.42, 0.64, z, 0.42, 0.13, 0.66, "#f6f3ea");
+        solid(-5.75, z, 2.15, 1.05);
+        use("wood");
+        // Open shelf over each bed
+        shape(-6.72, 1.92, z, 0.28, 0.03, 1.2, "#6f4828");
+        shape(-6.72, 2.26, z, 0.28, 0.03, 1.2, "#6f4828");
+        for (const d of [-0.6, 0, 0.6])
+          shape(-6.72, 2.09, z + d, 0.28, 0.34, 0.03, "#6f4828");
+        use("paint");
+        for (let k = 0; k < 4; k++)
+          shape(
+            -6.72,
+            2.05,
+            z - 0.5 + k * 0.07,
+            0.18,
+            0.24,
+            0.05,
+            [brick, glass, gold, white][k],
+          );
+        // Desk, lamp and chair under the window
+        const dz = -7 + i * 2.5;
+        desk(6.2, dz, 0.75, 1.25);
+        shape(6.15, 0.85, dz - 0.25, 0.2, 0.05, 0.28, brick);
+        shape(6.35, 0.95, dz + 0.42, 0.05, 0.26, 0.05, iron, pole);
+        use("glow");
+        shape(6.28, 1.1, dz + 0.42, 0.16, 0.08, 0.16, "#ffe2a6", pole);
+        use("paint");
+        chair(5.45, dz, "#6b4a33", -Math.PI / 2, i === 1 ? 1 : 0);
       }
-      desk(4, 2, 3, 1.3, wood);
-      chair(4, 3);
+      // Wardrobes on the end wall
+      for (let i = 0; i < n; i++) {
+        const x = -1.9 + i * 1.02;
+        use("wood");
+        shape(x, 1.1, -8.55, 1, 2.2, 0.6, "#b9844a");
+        use("dark");
+        shape(x + 0.49, 1.1, -8.24, 0.015, 2.1, 0.01, "#5f3c20");
+        use("metal");
+        shape(x + 0.36, 1.15, -8.22, 0.02, 0.26, 0.03, "#d8d8d4");
+      }
+      solid(-1.9 + ((n - 1) * 1.02) / 2, -8.55, n * 1.02, 0.6);
+      use("cloth");
+      shape(0, 0.014, -2.4, 2.6, 0.02, 3.6, "#7a3b4b");
+      use("paint");
+      kit.person(-4.5, -7.6 + 2.7, -Math.PI / 2, "sit", 3, 0.04);
+      crowd([[1.1, -3.2, 1.2, "phone", 10]]);
     } else if (room === "Mess" || room === "Ignite Auditorium") {
       for (let s of [-1, 1])
         for (let z = -4; z <= 3; z += 2.66) {
           if (room === "Mess") {
             desk(s * 3, z, 3.6, 1, "#a8afb3");
             for (let d of [-1, 1]) {
-              shape(s * 3, 0.47, z + d * 0.86, 3.4, 0.19, 0.5, metal);
+              shape(s * 3, 0.42, z + d * 0.72, 3.4, 0.08, 0.34, metal);
+              for (const k of [-1.1, 0.1, 1.2])
+                if (rand() < seats)
+                  kit.person(
+                    s * 3 + k,
+                    z + d * 0.74,
+                    d > 0 ? 0 : Math.PI,
+                    pose,
+                  );
+              for (const k of [-1.1, 0.1, 1.2]) {
+                shape(
+                  s * 3 + k,
+                  0.84,
+                  z + d * 0.24,
+                  0.36,
+                  0.025,
+                  0.28,
+                  "#d5d9db",
+                );
+                shape(
+                  s * 3 + k,
+                  0.87,
+                  z + d * 0.24,
+                  0.12,
+                  0.04,
+                  0.12,
+                  "#d9a441",
+                  pole,
+                );
+              }
               solid(s * 3, z + d * 0.86, 3.4, 0.5);
             }
           } else for (let a = 1; a <= 5; a++) chair(s * a, z, "#357b84");
@@ -964,7 +1124,6 @@ export function buildCampus(room = "", redraw?: () => void) {
       }
     } else if (
       room === "Mushroom Cultivation and Research Lab" ||
-      room === "Advance Nursing Lab (Nursing)" ||
       room === "Plant Tissue Culture Lab (Science)"
     ) {
       for (let x of [-3, 3]) {
@@ -978,9 +1137,18 @@ export function buildCampus(room = "", redraw?: () => void) {
     } else if (room === "Ignite: Incubator & Co-Working Space") {
       for (let s of [-1, 1])
         for (let j = -6; j < 5; j += 3) {
-          shape(s * 3, 1.76, j, 0.19, 3.53, 2.94, glass);
-          solid(s * 3, j, 0.19, 2.94);
-          shape(s * 3, 1.8, j - 1.42, 0.28, 3.6, 0.14, white);
+          // Low screens between shared desks
+          use("cloth");
+          shape(s * 2.6, 0.62, j, 0.1, 1.24, 2.6, "#3a6f86");
+          use("metal");
+          shape(s * 2.6, 1.26, j, 0.12, 0.03, 2.6, "#d8dadb");
+          use("paint");
+          solid(s * 2.6, j, 0.19, 2.6);
+          desk(s * 4.6, j, 2.6, 1.1);
+          for (const k of [-0.65, 0.65]) {
+            screen(s * 4.6 + k, j - 0.2);
+            chair(s * 4.6 + k, j + 0.9, "#e2662b", 0, 0.6);
+          }
         }
       sign("IGNITE", 0, 1.94, -8.66, 4, 1, white, brick);
     } else if (
@@ -1019,12 +1187,39 @@ export function buildCampus(room = "", redraw?: () => void) {
         }
       for (let s of [-1, 1]) shape(2 * s, 0.01, 0, 0.07, 0.01, 17, "#eabe39");
     } else if (room === "Library") {
-      for (let i = -4; i <= 4; i += 4) shelf(i, -7);
+      for (let i = -4; i <= 4; i += 4) shelf(i, -7.6);
+      for (let i = -4; i <= 4; i += 4) shelf(i, -5.6);
+      ["Engineering", "Science", "Design"].forEach((t, i) =>
+        sign(t, i * 4 - 4, 2.68, -5.2, 1.6, 0.3, navy, white),
+      );
+      // Column, issue desk and a librarian
+      shape(0, 2, -0.9, 0.7, 4, 0.7, "#eceef3");
+      solid(0, -0.9, 0.7, 0.7);
+      desk(-4.6, 5.9, 2.6, 0.8);
+      screen(-4.9, 5.9);
+      crowd([
+        [-4.3, 6.8, 0, "stand", 8],
+        [1.9, -4.3, 0.2, "phone", 3],
+        [-2, -4.3, -0.4, "stand", 6],
+      ]);
       for (let x of [-3, 3])
         for (let z of [-3, 1.3]) {
-          desk(x, z, 3.6, 1.4, cream);
+          desk(x, z, 3.4, 1.2, wood);
+          for (let k = 0; k < 5; k++)
+            shape(
+              x - 1.3 + k * 0.62,
+              0.845,
+              z + (k % 2 ? 0.28 : -0.28),
+              0.3,
+              0.04,
+              0.22,
+              [brick, white, glass, gold, cream][k],
+              unit,
+              k,
+            );
           for (let a = -1; a <= 1; a++)
-            for (let s of [-1, 1]) chair(x + a, z + s * 1.15, "#1853ab");
+            for (let s of [-1, 1])
+              chair(x + a, z + s * 1.02, "#1853ab", s > 0 ? 0 : Math.PI);
         }
     } else if (
       [
@@ -1037,26 +1232,48 @@ export function buildCampus(room = "", redraw?: () => void) {
         "Drone Centre of Excellence",
       ].includes(room)
     ) {
-      sign(" ", 0, 1.93, -8.85, 5, 1.55, white);
+      const plain = room === "Classroom";
+      board(
+        4.4,
+        plain ? "board" : room === "Smart Classroom" ? "slide" : "code",
+      );
+      // Teaching platform with a lectern
+      use("wood");
+      shape(0, 0.07, -7.9, 7, 0.14, 1.8, "#9d7044");
+      shape(-2.7, 0.66, -7.6, 0.62, 1.05, 0.5, "#8a5a33");
+      shape(-2.7, 1.2, -7.6, 0.72, 0.05, 0.6, "#a8763f");
+      use("paint");
+      solid(-2.7, -7.6, 0.7, 0.6);
+      kit.person(-1.7, -7.7, Math.PI + 0.25, "talk", plain ? 8 : 9, 0.14);
+      solid(-1.7, -7.7, 0.45, 0.45);
       for (let x of [-3, 3])
         for (let z = -4; z <= 3; z += 2.3) {
-          desk(x, z, 3.95, 1, room === "Smart Classroom" ? wood : white);
+          desk(
+            x,
+            z,
+            3.95,
+            plain ? 0.55 : 1,
+            room === "Smart Classroom" ? wood : plain ? "#d9783c" : white,
+          );
           for (let i = -1; i <= 1; i++) {
             chair(
               x + i * 1.25,
-              z + 0.92,
-              room === "Smart Classroom" ? wood : iron,
+              z + (plain ? 0.62 : 0.86),
+              room === "Smart Classroom" ? "#6b4a33" : iron,
             );
-            if (room !== "Classroom") screen(x + i * 1.25, z - 0.17);
+            if (!plain) screen(x + i * 1.25, z - 0.17);
+            else
+              shape(x + i * 1.25, 0.84, z, 0.24, 0.02, 0.3, i ? white : cream);
           }
         }
     } else if (room === "Conference Room") {
       for (let s of [-1, 1]) {
         desk(s * 1.4, -0.6, 1.15, 8, white);
-        for (let i = -3.7; i <= 3; i += 1.22) chair(s * 2.5, i);
+        for (let i = -3.7; i <= 3; i += 1.22)
+          chair(s * 2.35, i, navy, (s * Math.PI) / 2);
       }
       desk(0, -5.2, 4, 1.2, white);
-      for (let x = -1.5; x <= 1.5; x++) chair(x, -6.35);
+      for (let x = -1.5; x <= 1.5; x++) chair(x, -6.25, navy, Math.PI);
       sign("SILVER OAK UNIVERSITY", 0, 1.96, -8.8, 4.6, 0.65, cream, brick);
     } else if (room === "Moot Court" || room === "Aryabhata Auditorium") {
       const court = room === "Moot Court";
@@ -1070,7 +1287,15 @@ export function buildCampus(room = "", redraw?: () => void) {
         shape(0, 1.95, -8.2, 12, 3, 0.24, iron);
         for (let k of [-4, 0, 4])
           sign("SILVER OAK|UNIVERSITY", k, 2, -8, 3, 1.2, iron, white);
-        shape(-4, 1.12, -4.3, 0.84, 1.32, 0.62, cream);
+        shape(-4, 1.12, -4.3, 0.84, 1.32, 0.62, wood);
+        kit.person(-4, -4.9, Math.PI, "talk", 5, 0.5);
+        for (let i = 0; i < 6; i++) {
+          use("dark");
+          shape(-5 + i * 2, 3.55, -4, 0.2, 0.26, 0.2, "#26282c", pole);
+          use("glow");
+          shape(-5 + i * 2, 3.41, -4, 0.16, 0.02, 0.16, "#fff3d0", pole);
+        }
+        use("paint");
       }
       for (let s of [-1, 1])
         for (let x = 1.35; x < 5.4; x += 0.91)
@@ -1162,7 +1387,11 @@ export function buildCampus(room = "", redraw?: () => void) {
         cream,
         wood,
       );
-      for (let i = -2; i <= 2; i++) chair(i, -4.78);
+      for (let i = -2; i <= 2; i++) chair(i, -4.78, navy, Math.PI, 0.6);
+      crowd([
+        [0.6, -1.2, 0.1, "talk", 3],
+        [-4.1, 1.4, 0.9, "phone", 6],
+      ]);
       if (room.includes("Office")) screen(0, -3);
       if (room === "Management Offices")
         for (let i = -2; i <= 2; i++)
@@ -1174,8 +1403,15 @@ export function buildCampus(room = "", redraw?: () => void) {
   }
 
   if (room) exhibit();
+  if (room && !outdoor) bystanders(room, kit, solids);
   else buildGrounds(kit);
   plants.build(world, get("bark"));
+  for (const { x, y, z, yaw, pose, look } of people) {
+    const mesh = figure(look, pose);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = yaw;
+    world.add(mesh);
+  }
   if (room && !outdoor && browser) {
     // Tapered contact shading below furniture, generated locally.
     const base = document.createElement("canvas");
@@ -1269,5 +1505,13 @@ export function buildCampus(room = "", redraw?: () => void) {
         : Math.abs(x) < 6.48 && Math.abs(z) < 8.5
       : layout.walkable.some((ring) => inside(x, z, ring))) &&
     !blocked(x, z, r);
-  return { world, pass, blocked, details, night, time: plants.time };
+  return {
+    world,
+    pass,
+    blocked,
+    details,
+    night,
+    time: plants.time,
+    ground: level,
+  };
 }

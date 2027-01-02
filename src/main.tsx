@@ -28,10 +28,13 @@ import {
   entries,
   entry,
   type Entry,
+  groupOf,
+  whereIs,
 } from "./directory";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
+import "./landing.css";
 import { rooms, stops } from "./stops";
 import Area from "./Area";
 const World = lazy(() =>
@@ -98,6 +101,62 @@ function Panorama({ name, ready }: { name: string; ready: () => void }) {
       onLoad={ready}
     />
   );
+}
+// Landing search: type a place, or start from a popular one.
+const places = [...stops.map((s) => s.title), ...rooms];
+const popular = ["Block E", "Library", "Aircraft courtyard", "Food court"];
+function Finder({ open }: { open: (name: string) => void }) {
+  const [text, type] = useState("");
+  const term = text.trim().toLowerCase(),
+    found = term
+      ? places.filter((p) => p.toLowerCase().includes(term)).slice(0, 5)
+      : [];
+  return (
+    <form
+      className="finder"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (found[0]) open(found[0]);
+      }}
+    >
+      <label>
+        <Search size={20} />
+        <input
+          value={text}
+          onChange={(e) => type(e.target.value)}
+          placeholder="Where do you need to go?"
+          aria-label="Find a place on campus"
+        />
+      </label>
+      {term ? (
+        <div className="found">
+          {found.map((name) => (
+            <button type="button" key={name} onClick={() => open(name)}>
+              <span>{name}</span>
+              <small>{siteOf(name)}</small>
+            </button>
+          ))}
+          {!found.length && <p>No match. Try a block, lab or office.</p>}
+        </div>
+      ) : (
+        <div className="popular">
+          {popular.map((name) => (
+            <button type="button" key={name} onClick={() => open(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    </form>
+  );
+}
+function siteOf(name: string) {
+  if (!rooms.includes(name)) return "On the grounds";
+  const group = groupOf(name);
+  return group.length === 1
+    ? "Block " + group + ", " + whereIs(name).toLowerCase()
+    : group;
 }
 function App() {
   // Links such as #walk=Block%20D open the walkthrough at that place.
@@ -309,9 +368,16 @@ function App() {
                 Campus <span>3D</span>
               </h1>
               <p>
-                Walk from the gate to your block, read its floor guide and step
-                inside the labs, library and hostel without leaving home.
+                Find your block, see what is on each floor and step inside the
+                labs, library and hostel before you arrive.
               </p>
+              <Finder
+                open={(name) => {
+                  choose(name);
+                  if (unsupported) fallback();
+                  else go(3);
+                }}
+              />
               <button
                 className="cta"
                 onClick={() => (unsupported ? fallback() : go(3))}
@@ -402,7 +468,14 @@ function App() {
       ) : mode === 1 || mode === 3 ? null : (
         <section className="stage">
           {mode === 2 ? (
-            <Area details={details} directory={directory} />
+            <Area
+              details={details}
+              directory={directory}
+              walk={(name) => {
+                choose(name);
+                go(3);
+              }}
+            />
           ) : (
             <Suspense fallback={<div className="load">Loading 3D engine…</div>}>
               <World

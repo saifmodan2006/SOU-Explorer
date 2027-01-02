@@ -57,3 +57,7 @@ The sources conflict on these points:
 - **Founding:** the NAAC report gives 2019. Wording on the website cites a 2009 Act.
 
 Block positions were matched to Microsoft footprints ms-000, ms-020, ms-099, ms-103 and ms-110 using tour sightlines and links. No published campus plan confirms the match.
+
+## Slope and steps, checked 2027-01-02
+
+The tour view "Centre point connecting" shows the road rising on the left from the junction to Block E and the aircraft, with a white retaining wall on the right and a footpath with a tactile strip on the left. "Central Area/Block E" shows the terraced steps and shade canopy beside Block D. Heights and gradients are estimates. Room finishes follow the tour views of the library, classrooms, labs, hostel, auditorium, moot court, clinic and admission cell.

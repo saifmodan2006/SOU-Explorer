@@ -1,11 +1,14 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import layout from "../data/campus-layout.json" with { type: "json" };
 import data from "../data/university.json" with { type: "json" };
 import { survey } from "./geo";
 import { browser, pavers, type Surface } from "./materials";
 import type { nature } from "./nature";
+import type { Pose } from "./student";
+import { drop, edge, fromIncline, fromLane, grade, terrace } from "./terrain";
 
 export type Kit = {
   world: T.Group;
@@ -22,7 +25,17 @@ export type Kit = {
     rz?: number,
     detail?: boolean,
   ) => void;
-  place: (x?: number, z?: number, a?: number) => void;
+  place: (x?: number, z?: number, a?: number, tilt?: boolean) => void;
+  lift: (x: number, z: number) => number;
+  base: () => number;
+  person: (
+    x: number,
+    z: number,
+    turn: number,
+    pose: Pose,
+    look?: number,
+    y?: number,
+  ) => void;
   solid: (x: number, z: number, w: number, d: number) => void;
   local: (x: number, z: number) => number[];
   use: (s: Surface) => void;
@@ -368,6 +381,8 @@ export function architecture(kit: Kit) {
     size = 1,
     y = 0,
   ) {
+    const base = y;
+    y += kit.lift(x, z);
     use("plaster");
     shape(
       x,
@@ -406,7 +421,7 @@ export function architecture(kit: Kit) {
         kit.plants.plant(
           "areca",
           a,
-          y + 0.38 * size,
+          base + 0.38 * size,
           b,
           0.42 * size,
           rand() * 6,
@@ -415,7 +430,7 @@ export function architecture(kit: Kit) {
       kit.plants.plant(
         kind,
         a,
-        y + 0.42 * size,
+        base + 0.42 * size,
         b,
         size * (0.95 + rand() * 0.25),
         rand() * 6.28,
@@ -755,6 +770,8 @@ export function architecture(kit: Kit) {
       { height: h, floors, style } = b,
       fh = h / floors;
     place(b.position[0], b.position[1], radians(b.rotation));
+    use("plaster");
+    shape(0, -drop / 2 - 0.3, -depth / 2, width, drop + 0.6, depth, C.pale);
     if (style === "E") return blockE(width, h, floors, depth);
     if (style === "hostel") {
       shell(width, depth, h, floors, C.white);
@@ -932,7 +949,7 @@ export function architecture(kit: Kit) {
   }
 
   // White broken-tile benches with red and blue star inlays.
-  function mosaicBench(x: number, z: number, ry = 0) {
+  function mosaicBench(x: number, z: number, ry = 0, seated = 0) {
     const at = (dx: number, dz: number) => [
       x + dx * Math.cos(ry) + dz * Math.sin(ry),
       z + dz * Math.cos(ry) - dx * Math.sin(ry),
@@ -950,6 +967,10 @@ export function architecture(kit: Kit) {
     [a, b] = at(0, -0.22);
     canvas(1.76, 0.58, 512, a, 0.78, b, mosaic, { rotation: ry });
     solid(x, z, 1.8, 0.7);
+    for (let i = 0; i < seated; i++) {
+      [a, b] = at(seated === 1 ? 0.35 : i ? 0.44 : -0.42, 0.02);
+      kit.person(a, b, ry + Math.PI, i ? "write" : "sit", undefined, 0.05);
+    }
   }
   return {
     building,
@@ -1479,15 +1500,36 @@ export function buildGrounds(kit: Kit) {
   const arch = architecture(kit);
   const { pot, mosaicBench, fine } = arch;
   const paving = pavers();
+  // Settle a flat sheet onto the lower ground.
+  function drape(geo: T.BufferGeometry, ox = 0, oz = 0, turn = 0) {
+    const at = geo.attributes.position,
+      nor = geo.attributes.normal,
+      c = Math.cos(turn),
+      s = Math.sin(turn),
+      n = new T.Vector3();
+    for (let i = 0; i < at.count; i++) {
+      const u = at.getX(i),
+        v = at.getZ(i),
+        x = ox + u * c + v * s,
+        z = oz + v * c - u * s,
+        dx = (grade(x + 0.2, z) - grade(x - 0.2, z)) / 0.4,
+        dz = (grade(x, z + 0.2) - grade(x, z - 0.2)) / 0.4;
+      at.setY(i, at.getY(i) + grade(x, z));
+      n.set(-(dx * c - dz * s), 1, -(dx * s + dz * c)).normalize();
+      nor.setXYZ(i, n.x, n.y, n.z);
+    }
+  }
   function slab(
     points: number[][],
     material: T.Material,
     y: number,
     colour?: string,
+    sloped = false,
   ) {
-    const geo = new T.ShapeGeometry(
+    let geo: T.BufferGeometry = new T.ShapeGeometry(
       new T.Shape(points.map(([x, z]) => new T.Vector2(x, -z))),
     ).rotateX(-Math.PI / 2);
+    if (sloped) drape((geo = new TessellateModifier(1.6, 16).modify(geo)));
     let paint = material;
     if (colour) {
       paint = material.clone();
@@ -1500,19 +1542,42 @@ export function buildGrounds(kit: Kit) {
     mesh.receiveShadow = true;
     world.add(mesh);
   }
-  slab(
-    [
-      [-420, -400],
-      [420, -400],
-      [420, 420],
-      [-420, 420],
-    ],
-    get("dirt"),
-    -0.05,
-    "#a38b69",
+  // Rough ground: flat all round, with a fitted sheet where the lane dips.
+  const field = { x0: -24, x1: 92, z0: -30, z1: 114 };
+  for (const [x0, x1, z0, z1] of [
+    [-420, 420, -400, field.z0],
+    [-420, 420, field.z1, 420],
+    [-420, field.x0, field.z0, field.z1],
+    [field.x1, 420, field.z0, field.z1],
+  ])
+    slab(
+      [
+        [x0, z0],
+        [x1, z0],
+        [x1, z1],
+        [x0, z1],
+      ],
+      get("dirt"),
+      -0.05,
+      "#a38b69",
+    );
+  const fw = field.x1 - field.x0,
+    fd = field.z1 - field.z0,
+    fx = (field.x0 + field.x1) / 2,
+    fz = (field.z0 + field.z1) / 2;
+  const sheet = new T.PlaneGeometry(fw, fd, fw / 1.45, fd / 1.44).rotateX(
+    -Math.PI / 2,
   );
+  drape(sheet, fx, fz);
+  const earth = (get("dirt") as T.MeshStandardMaterial).clone();
+  earth.onBeforeCompile = get("dirt").onBeforeCompile;
+  earth.customProgramCacheKey = get("dirt").customProgramCacheKey;
+  earth.color.set("#a38b69");
+  const soil = new T.Mesh(sheet, earth);
+  soil.position.set(fx, -0.08, fz);
+  soil.receiveShadow = true;
+  world.add(soil);
   // Paved apron, entrance lane, plaza, C Block lane, food court and the east service road.
-  const w = layout.walkable;
   slab(
     [
       [-17, 141],
@@ -1536,7 +1601,12 @@ export function buildGrounds(kit: Kit) {
     ],
     paving,
     0.012,
+    undefined,
+    true,
   );
+  const corner = fromIncline(edge.foot, edge.m),
+    brow = [fromIncline(edge.top, edge.m), fromIncline(edge.top, -12)],
+    end = fromLane(133, edge.r);
   slab(
     [
       [-34, 32],
@@ -1546,32 +1616,63 @@ export function buildGrounds(kit: Kit) {
       [7, -62],
       [7, -15],
       [54, -15],
-      [37, 32],
-      [16, 48],
+      end,
+      corner,
+      ...brow,
+      [5, 46],
     ],
     paving,
     0.014,
   );
+  const concrete = "#8b8478",
+    road = get("concrete");
+  // The climb to the plaza, the junction, then the service road to the food court.
   slab(
     [
-      [16, 48],
-      [22, 36],
-      [37, 31],
-      [58, -14],
-      [66, -14],
-      [84, -57],
-      [74, -65],
-      [52, -60],
-      [51, -57],
-      [70, -55],
-      [62, -24],
-      [41, 46],
-      [30, 62],
-      [20, 58],
+      fromIncline(edge.top - 0.1, edge.m),
+      fromIncline(edge.foot, edge.m),
+      fromIncline(25, 2),
+      fromIncline(24, -12),
+      fromIncline(edge.top - 0.1, -12),
     ],
-    get("concrete"),
+    road,
+    0.024,
+    concrete,
+    true,
+  );
+  slab(
+    [corner, fromLane(70, 5.6), [30, 64], [18, 58], [16, 47], [24, 40]],
+    road,
     0.02,
-    "#8b8478",
+    concrete,
+    true,
+  );
+  slab(
+    [
+      fromLane(66, edge.r),
+      fromLane(133, edge.r),
+      fromLane(133, 5.6),
+      fromLane(66, 5.6),
+    ],
+    road,
+    0.028,
+    concrete,
+    true,
+  );
+  slab(
+    [
+      [54, -15],
+      end,
+      [67, -12],
+      [84, -57],
+      [74, -66],
+      [52, -61],
+      [51, -57],
+      [64, -56],
+    ],
+    road,
+    0.02,
+    concrete,
   );
   slab(
     [
@@ -1585,6 +1686,102 @@ export function buildGrounds(kit: Kit) {
     paving,
     0.016,
   );
+  // Footpath with a tactile strip that curves round the end of Block E.
+  slab(
+    [
+      fromIncline(edge.top - 0.1, -13),
+      fromIncline(edge.top - 0.1, -4.6),
+      fromIncline(12, -4.9),
+      fromIncline(16, -6.6),
+      fromIncline(19, -10),
+      fromIncline(20.5, -15),
+      fromIncline(20, -24),
+      fromIncline(12, -24),
+      fromIncline(12, -13),
+    ],
+    paving,
+    0.05,
+    undefined,
+    true,
+  );
+  const ribbon = (
+    points: number[][],
+    y: number,
+    w: number,
+    h: number,
+    colour: string,
+  ) => {
+    for (let i = 1; i < points.length; i++) {
+      const [a, b] = [points[i - 1], points[i]],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      place(
+        (a[0] + b[0]) / 2,
+        (a[1] + b[1]) / 2,
+        Math.atan2(b[0] - a[0], b[1] - a[1]),
+        true,
+      );
+      shape(0, y, 0, w, h, l + 0.06, colour);
+    }
+  };
+  const curve = (points: number[][]) =>
+    new T.CatmullRomCurve3(points.map(([p, m]) => new T.Vector3(p, 0, m)))
+      .getPoints(20)
+      .map((v) => fromIncline(v.x, v.z));
+  use("granite");
+  ribbon(
+    curve([
+      [6, -4.6],
+      [12, -4.9],
+      [16, -6.6],
+      [19, -10],
+      [20.5, -15],
+    ]),
+    0.1,
+    0.26,
+    0.24,
+    "#8f8f8d",
+  );
+  use("concrete");
+  ribbon(
+    curve([
+      [6, -6.6],
+      [11.5, -6.9],
+      [14.8, -8.4],
+      [17.3, -11.4],
+      [18.6, -16],
+    ]),
+    0.06,
+    0.3,
+    0.03,
+    "#c98f35",
+  );
+  // White retaining walls hold the plaza above the slope and the road.
+  const retaining = (points: number[][]) => {
+    for (let i = 1; i < points.length; i++) {
+      const [a, b] = [points[i - 1], points[i]],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        foot = Math.min(grade(a[0], a[1]), grade(b[0], b[1])) - 0.3;
+      const x = (a[0] + b[0]) / 2,
+        z = (a[1] + b[1]) / 2;
+      // Seated on the plaza level, whatever the height of the road beside it.
+      place(x, z, Math.atan2(b[0] - a[0], b[1] - a[1]));
+      const y = -kit.base();
+      use("paint");
+      shape(0, y + (foot + 0.3) / 2, 0, 0.34, 0.3 - foot, l + 0.1, "#e6e4dc");
+      use("granite");
+      shape(0, y + 0.34, 0, 0.44, 0.08, l + 0.1, "#77797b");
+      use("metal");
+      for (const h of [0.72, 1.1])
+        shape(0, y + h, 0, 0.045, 0.045, l, "#b9bcbd");
+      for (const e of [-l / 2, 0])
+        shape(0, y + 0.74, e, 0.05, 0.74, 0.05, "#b9bcbd", pole);
+      solid(0, 0, 0.4, l + 0.1);
+    }
+  };
+  const line = (n: number, f: (i: number) => number[]) =>
+    Array.from({ length: n + 1 }, (_, i) => f(i));
+  retaining(line(5, (i) => fromIncline(edge.top + i * 2.4, edge.m)));
+  retaining(line(12, (i) => fromLane(73.4 + (i * 44) / 12, edge.r)));
   // Public road, service road markings and dusty verge
   const asphalt = get("asphalt") as T.MeshStandardMaterial;
   asphalt.color.set("#6f6b66");
@@ -1704,7 +1901,7 @@ export function buildGrounds(kit: Kit) {
   ];
   for (let t = 5; t < 56; t += 8) {
     const [x, z] = along(t + 4, 6.1);
-    place(x, z, la);
+    place(x, z, la, true);
     use("brick");
     shape(0.5, 1.1, 0, 0.3, 2.2, 8, "#a4593f", unit);
     use("plaster");
@@ -1733,7 +1930,7 @@ export function buildGrounds(kit: Kit) {
   }
   for (let t = 6; t < 52; t += 6) {
     const [x, z] = along(t + 3, -4.1);
-    place(x, z, la);
+    place(x, z, la, true);
     use("cloth");
     shape(-1.1, 3.5, 0, 4.2, 0.03, 6.1, "#14805f", unit, 0, 0.13);
     use("metal");
@@ -1898,13 +2095,13 @@ export function buildGrounds(kit: Kit) {
   oak.castShadow = true;
   world.add(oak);
   // Seating ring on the plaza side of the sculpture
-  for (const [x, z, r] of [
-    [-2.6, 3.4, 0.35],
-    [2.6, 3.4, -0.35],
-    [-4.7, 5.6, 1.5],
-    [4.7, 5.6, -1.5],
+  for (const [x, z, r, n] of [
+    [-2.6, 3.4, 0.35, 2],
+    [2.6, 3.4, -0.35, 1],
+    [-4.7, 5.6, 1.5, 2],
+    [4.7, 5.6, -1.5, 0],
   ])
-    mosaicBench(x, z, r);
+    mosaicBench(x, z, r, n);
 
   // Food court: curved canopy on yellow masts, kiosk row, tables
   const [cx, cz] = layout.landmarks.canteen;
@@ -1999,10 +2196,13 @@ export function buildGrounds(kit: Kit) {
     use("wood");
     for (const s of [-1, 1])
       shape(x, 0.45, z + s * 0.78, 2.3, 0.06, 0.32, "#9b6b3c");
+    if (i % 5 !== 2)
+      for (const s of i % 2 ? [-1, 1] : [1])
+        kit.person(x + 0.5 * s, z + s * 0.78, s > 0 ? 0 : Math.PI, "write");
     solid(x, z, 2.3, 1.9);
   }
   for (const x of [-15, -6, 3.5, 13]) {
-    mosaicBench(x, 9.5, Math.PI);
+    mosaicBench(x, 9.5, Math.PI, x > 0 ? 2 : 1);
     pot(x + 2, 9.2, "areca", 1.25);
   }
   // Plaza furniture and planting
@@ -2010,10 +2210,6 @@ export function buildGrounds(kit: Kit) {
   for (const [x, z] of [
     [-1.6, 3.4],
     [-1.6, 6.4],
-    [-9, 8.5],
-    [-15, 8.3],
-    [-21, 8.1],
-    [-28, 8],
   ])
     pot(x, z, "areca", 1.25);
   for (const [x, z] of [
@@ -2035,9 +2231,91 @@ export function buildGrounds(kit: Kit) {
   for (let x = 21; x < 53; x += 2.6)
     pot(x, -13.6, x % 2 > 1 ? "bush" : "areca", 1.1);
   for (let x = 10; x < 20; x += 2.1) pot(x, -61.4, "areca", 1.15);
+  // Terraced granite steps under a shade canopy, along the south side of Block D
+  const st = terrace,
+    sw = st.x1 - st.x0,
+    sx = (st.x0 + st.x1) / 2,
+    tread = (st.z1 - st.z0) / st.count;
+  place();
+  for (let i = 0; i < st.count; i++) {
+    const z = st.z1 - (i + 0.5) * tread,
+      h = (i + 1) * st.rise;
+    use("granite");
+    shape(sx, h / 2, z, sw, h, tread, i % 2 ? "#8b9093" : "#7d8285");
+    shape(
+      sx,
+      h - 0.012,
+      z + tread / 2 - 0.03,
+      sw + 0.02,
+      0.03,
+      0.07,
+      "#5d6265",
+    );
+    for (let x = st.x0 + 1.2 + (i % 2) * 1.5; x < st.x1 - 0.5; x += 3)
+      if (i % 2 === 0) pot(x, z, rand() < 0.2 ? "banana" : "areca", 0.95);
+  }
+  for (const [x, i, k] of [
+    [-10.2, 1, 3],
+    [-11.1, 1, 6],
+    [-17.4, 1, 1],
+    [-18.3, 3, 9],
+    [-23.1, 3, 10],
+  ])
+    kit.person(
+      x,
+      st.z1 - (i + 0.4) * tread,
+      Math.PI,
+      i === 1 ? "sit" : "write",
+      k,
+      -0.32,
+    );
+  const shadeCloth = new T.PlaneGeometry(sw, 5.4, 48, 10).rotateX(-Math.PI / 2),
+    sp = shadeCloth.attributes.position;
+  for (let i = 0; i < sp.count; i++) {
+    const v = (sp.getZ(i) + 2.7) / 5.4,
+      u = Math.abs(Math.sin(((sp.getX(i) + sw / 2) / 5.625) * Math.PI));
+    sp.setY(i, 4.5 - v * 0.9 - u * (0.25 + 0.35 * v));
+  }
+  shadeCloth.computeVertexNormals();
+  const awning = new T.Mesh(
+    shadeCloth,
+    new T.MeshStandardMaterial({
+      color: "#d8cdbb",
+      side: T.DoubleSide,
+      roughness: 0.92,
+    }),
+  );
+  awning.position.set(sx, 0, 6.8);
+  awning.castShadow = awning.receiveShadow = true;
+  world.add(awning);
+  for (let x = st.x0; x <= st.x1 + 0.1; x += 5.625) {
+    use("metal");
+    shape(x, 1.8, 9.3, 0.09, 3.6, 0.09, "#c4662f", pole);
+    solid(x, 9.3, 0.2, 0.2);
+  }
+  // People standing around the plaza
+  for (const [x, z, turn, pose, k] of [
+    [8.6, 5.3, 0.3, "talk", 1],
+    [9.5, 4.5, 2.1, "stand", 4],
+    [8.1, 4.2, -1.6, "talk", 11],
+    [-8.5, 15.5, 1.2, "phone", 7],
+    [-13.2, 17.2, 2.8, "talk", 6],
+    [-13.9, 16.2, -0.2, "stand", 5],
+    [15.8, 25.4, 0.5, "phone", 2],
+    [28.6, -11.6, 3, "talk", 10],
+    [29.6, -11.2, 1.7, "talk", 3],
+    [5.6, -33, 1.5, "phone", 9],
+    [39.4, -74, -2.6, "talk", 8],
+    [38.4, -74.3, -0.8, "stand", 1],
+    [-3.4, 109.6, -2.4, "phone", 4],
+    [17.5, 110.5, -2.7, "talk", 2],
+  ] as [number, number, number, Pose, number][]) {
+    kit.person(x, z, turn, pose, k);
+    solid(x, z, 0.4, 0.4);
+  }
   // College flags along the plaza
   ["#1e44a8", "#7f4a2a", "#7a46a5", "#a3262f", "#2f7f57"].forEach((c, i) => {
-    place(-3.5 - i * 5.6, 10.4, 0);
+    place(-3.5 - i * 5.6, 11.2, 0);
     use("metal");
     shape(0, 2.4, 0, 0.06, 4.8, 0.06, "#c4c6c7", pole);
     use("cloth");
@@ -2092,7 +2370,7 @@ export function buildGrounds(kit: Kit) {
     for (let t = 3; t < l; t += 7) {
       const x = a[0] + u[0] * t,
         z = a[1] + u[1] * t;
-      place(x, z, r);
+      place(x, z, r, true);
       use("brick");
       shape(5.4, 1.1, 0, 0.3, 2.2, 7, "#a4593f");
       use("corrugated");
@@ -2215,5 +2493,4 @@ export function buildGrounds(kit: Kit) {
     world.add(mesh);
   }
   place();
-  void w;
 }

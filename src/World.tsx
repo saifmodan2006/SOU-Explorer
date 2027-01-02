@@ -35,6 +35,12 @@ export default function World({
       -43,
     ],
     ["Food court", "Canteen", 25, 7, -87],
+    ["Slope", "Slope to the plaza", 25, 1, 40],
+    ["Sculpture", "Silver Oak sculpture", 4, 8, 22],
+    ["Temple", "Temple approach", 2, 7, 80],
+    ["Hostel", "Hostel entrance", -30, 25, 95],
+    ["Parking", "Parking forecourt", -24, 3, 121],
+    ["Workshops", "Workshop lane", 7, 15, -40],
   ];
   const label = useRef<HTMLButtonElement>(null);
   const [status, set] = useState("Loading building footprints…"),

@@ -1,3 +1,4 @@
+import { CampusPlan } from "./CampusPlan";
 import { useRef, useState, useEffect } from "react";
 import { Plus, Minus, RotateCcw, MapPin, Search } from "lucide-react";
 import {
@@ -37,7 +38,9 @@ export function Credits({ local = false }: { local?: boolean }) {
 export default function Area({
   details,
   directory,
+  walk,
 }: {
+  walk: (name: string) => void;
   details: (s: string) => void;
   directory: () => void;
 }) {
@@ -75,7 +78,7 @@ export default function Area({
         tabIndex={0}
         aria-label="Gota area map. Arrow keys pan. Plus and minus zoom."
         style={{ background: "#e8eade", cursor: "grab" }}
-        viewBox="-205 -152 410 304"
+        viewBox="-230 -145 460 340"
         preserveAspectRatio="xMidYMid slice"
         onWheel={(e) => change(e.deltaY < 0 ? 1.15 : 1 / 1.15)}
         onKeyDown={(e) => {
@@ -95,8 +98,8 @@ export default function Area({
         onPointerMove={(e) => {
           if (!e.buttons) return;
           let d = Math.max(
-            e.currentTarget.clientWidth / 410,
-            e.currentTarget.clientHeight / 304,
+            e.currentTarget.clientWidth / 460,
+            e.currentTarget.clientHeight / 340,
           );
           pan([
             offset[0] + (e.clientX - drag.current[0]) / d,
@@ -146,14 +149,20 @@ export default function Area({
               </g>
             );
           })}
+          {/* Labelled campus over the open data */}
+          <CampusPlan
+            full
+            onBlock={(id) =>
+              walk(id === "Hostel" ? "Hostel entrance" : "Block " + id)
+            }
+          />
           <g
-            transform={"scale(" + 1 / zoom + ")"}
+            transform={"translate(-82 -30) scale(" + 1 / zoom + ")"}
             onClick={() => details("Silver Oak University")}
             style={{ cursor: "pointer" }}
           >
-            <circle r="6" fill="#e54b21" stroke="white" strokeWidth="2" />
-            <rect x="-41" y="-24" width="82" height="15" rx="6" fill="white" />
-            <text fontWeight="700" textAnchor="middle" y="-14" fontSize="6.5">
+            <rect x="-41" y="-10" width="82" height="15" rx="6" fill="white" />
+            <text fontWeight="700" textAnchor="middle" y="0" fontSize="6.5">
               Silver Oak University
             </text>
           </g>
@@ -164,7 +173,7 @@ export default function Area({
         onClick={() => details("Silver Oak University")}
       >
         <MapPin size={17} />
-        Gota · Approximate campus centre
+        Campus plan · Select a block to walk there
       </button>
       {message && <div className="load">{message}</div>}
       <div className="controls">
