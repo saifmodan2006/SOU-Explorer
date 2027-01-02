@@ -1,6 +1,6 @@
 # Silver Oak Campus 3D
 
-[Explore the campus on GitHub Pages](https://saifmodan2006.github.io/SOU-Explorer/)
+[Explore the campus live](https://sou.devbysaif.in/)
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge)](https://buymeacoffee.com/devbysaif) [![Buy Me a Chai](https://img.shields.io/badge/Buy%20Me%20a%20Chai-8B4513?style=for-the-badge)](https://www.buymeachai.in/saifmodan000)
 
